@@ -139,6 +139,37 @@ popup/item_0/id = 0
 popup/item_1/text = "Inteligente"
 popup/item_1/id = 1
 
+[node name="SepRoomSize" type="VSeparator" parent="Root/TopBar/Margin/HBox" unique_id=996738626]
+layout_mode = 2
+
+[node name="RoomSizeLabel" type="Label" parent="Root/TopBar/Margin/HBox" unique_id=1771595335]
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+text = "Salas"
+
+[node name="RoomMin" type="SpinBox" parent="Root/TopBar/Margin/HBox" unique_id=170896073]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 4
+tooltip_text = "Tamanho mínimo da sala"
+min_value = 3.0
+max_value = 40.0
+value = 8.0
+
+[node name="RoomSizeTo" type="Label" parent="Root/TopBar/Margin/HBox" unique_id=1884247631]
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+text = "a"
+
+[node name="RoomMax" type="SpinBox" parent="Root/TopBar/Margin/HBox" unique_id=1810684625]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 4
+tooltip_text = "Tamanho máximo da sala"
+min_value = 3.0
+max_value = 40.0
+value = 10.0
+
 [node name="Sep3" type="VSeparator" parent="Root/TopBar/Margin/HBox" unique_id=1004678526]
 layout_mode = 2
 

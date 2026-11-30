@@ -88,8 +88,13 @@ func _ready():
 	builder.move_started.connect(_on_move_started)
 	builder.move_canceled.connect(_on_move_canceled)
 	action_menu.set_seed(edit_tools.dungeon_seed)
+	action_menu.generator_changed.connect(_on_generator_changed)
+	_on_generator_changed(action_menu.get_selected_generator())
 	dresser.entity_placed.connect(_on_entity_placed)
-	edit_tools.on_generate_dungeon_pressed()
+	edit_tools.on_generate_dungeon_pressed(action_menu.get_selected_generator(), action_menu.get_room_size())
+
+func _on_generator_changed(id: int):
+	action_menu.set_room_size(edit_tools.default_room_size(id))
 
 func _on_back_button_pressed():
 	get_tree().paused = false
@@ -184,7 +189,7 @@ func _run_action(action: StringName):
 		&"generate_dungeon":
 			edit_tools.dungeon_seed = action_menu.get_seed()
 			UGen.SPAWN = action_menu.get_spawn_mode() as UGen.Spawn
-			edit_tools.on_generate_dungeon_pressed(action_menu.get_selected_generator())
+			edit_tools.on_generate_dungeon_pressed(action_menu.get_selected_generator(), action_menu.get_room_size())
 			action_menu.set_seed(edit_tools.used_seed)
 			selected_room = mini(selected_room, UGen.rooms.size() - 1)
 			_show_room_info()
@@ -260,6 +265,7 @@ func _open_experiment_run(run_info: Dictionary):
 	action_menu.set_seed(run_info.seed)
 	action_menu.set_generator(run_info.generator)
 	action_menu.set_spawn_mode(run_info.spawn)
+	action_menu.set_room_size(Vector2i(run_info.size.min, run_info.size.max))
 	edit_tools.dungeon_seed = run_info.seed
 	UGen.SPAWN = run_info.spawn
 	edit_tools.on_generate_dungeon_pressed(run_info.generator, Vector2i(run_info.size.min, run_info.size.max))

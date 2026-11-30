@@ -85,6 +85,12 @@ func _handle_seed():
 		
 	seed(used_seed)
 
+func default_room_size(type: int) -> Vector2i:
+	var generator = CA_GENERATOR.new() if type == Generator.CELLULAR else GENERATOR.new()
+	var size := Vector2i(generator.ROOM_MIN_WIDTH, generator.ROOM_MAX_WIDTH)
+	generator.free()
+	return size
+
 func on_generate_dungeon_pressed(type := Generator.GEOMETRIC, room_size := Vector2i.ZERO):
 	_handle_seed()
 	var layers := UHeat.visible_layers.duplicate()
