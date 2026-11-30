@@ -64,9 +64,11 @@ func handle_input(delta):
 	# Rotation
 	
 	var input := Vector3.ZERO
+	var typing := get_viewport().gui_get_focus_owner() is LineEdit
 	
-	input.x = Input.get_axis("move_left", "move_right")
-	input.z = Input.get_axis("move_forward", "move_back")
+	if not typing:
+		input.x = Input.get_axis("move_left", "move_right")
+		input.z = Input.get_axis("move_forward", "move_back")
 	
 	input = input.rotated(Vector3.UP, rotation.y).normalized()
 	
@@ -84,7 +86,7 @@ func handle_input(delta):
 	
 	# Back to center
 	
-	if Input.is_action_pressed("camera_center"):
+	if Input.is_action_pressed("camera_center") and not typing:
 		go_home()
 
 func _input(event):

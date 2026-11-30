@@ -126,7 +126,7 @@ func action_move(cell: Vector3i):
 		return
 	portal_links.moving_from = moving_from
 	portal_links.moving_to = selector.position
-	if Input.is_action_just_pressed("rotate"):
+	if Input.is_action_just_pressed("rotate") and not _typing():
 		cancel_move()
 		return
 	if Input.is_action_just_released("build"):
@@ -171,7 +171,7 @@ func action_demolish(gridmap_position):
 
 # Rotates the 'cursor' 90 degrees
 func action_rotate():
-	if Input.is_action_just_pressed("rotate") and not _mouse_over_ui():
+	if Input.is_action_just_pressed("rotate") and not _mouse_over_ui() and not _typing():
 		selector.rotate_y(deg_to_rad(90))
 		
 		Audio.play("assets/audio/rotate.ogg", -30)
@@ -236,6 +236,9 @@ func load_map():
 		map_size = maxi(map_size, maxi(cell.position.x, cell.position.y) + 1)
 	if map_size > 0:
 		UGen.set_map_size(map_size)
+
+func _typing() -> bool:
+	return get_viewport().gui_get_focus_owner() is LineEdit
 
 func _mouse_over_ui() -> bool:
 	var mouse := get_viewport().get_mouse_position()
