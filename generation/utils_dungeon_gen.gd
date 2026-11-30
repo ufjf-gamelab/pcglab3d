@@ -12,9 +12,10 @@ const BANNER_ID = 7
 
 const ATTEMPTS = 200 # Número de tentativas de geração de salas
 
-const MAP_SIZE = 40 * SCALE_FACTOR # Tamanho do mapa
-const ROOM_COUNT = 8 # Número de salas
-const BUILD_AREA = Rect2i(-30, -30, 100, 100)
+var MAP_SIZE = 40 * SCALE_FACTOR # Tamanho do mapa
+const ROOM_COUNT = 9 # Número de salas
+const BUILD_MARGIN = 30
+var BUILD_AREA = Rect2i(-BUILD_MARGIN, -BUILD_MARGIN, MAP_SIZE + 2 * BUILD_MARGIN, MAP_SIZE + 2 * BUILD_MARGIN)
 const ROOM_SIDES: Array[Vector3i] = [Vector3i.RIGHT, Vector3i.LEFT, Vector3i.FORWARD, Vector3i.BACK]
 
 # Fator de escala
@@ -103,6 +104,22 @@ func clear_elements_pos():
 		room["coin_pos"].clear()
 		room["banner_pos"].clear()
 		room["npc_pos"].clear()
+
+func set_map_size(size: int):
+	MAP_SIZE = size
+	BUILD_AREA = Rect2i(-BUILD_MARGIN, -BUILD_MARGIN, size + 2 * BUILD_MARGIN, size + 2 * BUILD_MARGIN)
+
+func room_grid_side(room_count: int) -> int:
+	return ceili(sqrt(room_count))
+
+func setup_room_grid(room_count: int, max_room_size: int) -> int:
+	var cell_size := max_room_size + 2
+	set_map_size(room_grid_side(room_count) * cell_size)
+	return cell_size
+
+func room_cell_origin(index: int, room_count: int, cell_size: int) -> Vector2i:
+	var side := room_grid_side(room_count)
+	return Vector2i(index % side, int(index / float(side))) * cell_size
 
 # Preenche o espaço todo do mapa com paredes sólidas
 func fill_map_with_solids(grid: GridMap, size: int):

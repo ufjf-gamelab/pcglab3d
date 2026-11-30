@@ -230,8 +230,12 @@ func load_map():
 	map = ResourceLoader.load("user://map.res")
 	if not map:
 		map = DataMap.new()
+	var map_size := 0
 	for cell in map.structures:
 		gridmap.set_cell_item(Vector3i(cell.position.x, 0, cell.position.y), cell.structure, cell.orientation)
+		map_size = maxi(map_size, maxi(cell.position.x, cell.position.y) + 1)
+	if map_size > 0:
+		UGen.set_map_size(map_size)
 
 func _mouse_over_ui() -> bool:
 	var mouse := get_viewport().get_mouse_position()

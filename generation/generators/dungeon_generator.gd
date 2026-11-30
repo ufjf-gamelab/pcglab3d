@@ -10,7 +10,7 @@ var ROOM_MAX_LENGTH = 10 * UGen.SCALE_FACTOR
 var rect_rooms := [] # Array[Array[Rect2i]]
 
 # Gera N salas da dungeon
-func generate_dungeon(gridmap: GridMap, map_size: int = UGen.MAP_SIZE, room_count: int = UGen.ROOM_COUNT):
+func generate_dungeon(gridmap: GridMap, room_count: int = UGen.ROOM_COUNT):
 	UGen.portal_links = {}
 	
 	# Limpa lista de salas
@@ -23,60 +23,48 @@ func generate_dungeon(gridmap: GridMap, map_size: int = UGen.MAP_SIZE, room_coun
 	# Limpa todo o GridMap
 	gridmap.clear()
 	
+	var cell_size := UGen.setup_room_grid(room_count, maxi(ROOM_MAX_WIDTH, ROOM_MAX_LENGTH))
+	
 	# Preenche o mapa todo com paredes de solo
-	UGen.fill_map_with_solids(gridmap, map_size)
+	UGen.fill_map_with_solids(gridmap, UGen.MAP_SIZE)
 	
-	# Lista para guardar as partes de salas já criadas
-	var existing_rects: Array[Rect2i] = []
-	
-	var rooms_created = 0
-	var attempts = 0
-	
-	# Tenta criar as N salas
-	while rooms_created < room_count and attempts < UGen.ATTEMPTS:
+	for index in room_count:
+		var origin := UGen.room_cell_origin(index, room_count, cell_size)
+		
 		# Escolhe aleatoriamente um tipo de sala
 		var room_type = randi() % 3
-		var candidate_shape: Array[Rect2i] = []
+		var shape: Array[Rect2i] = []
 		
 		match room_type:
-			0: candidate_shape = create_rect_room(map_size)
-			1: candidate_shape = create_cross_room(map_size)
-			2: candidate_shape = create_t_room(map_size)
+			0: shape = create_rect_room(origin, cell_size)
+			1: shape = create_cross_room(origin, cell_size)
+			2: shape = create_t_room(origin, cell_size)
 		
-		# Verifica 'colisão' entre salas e limites do mapa
-		if is_shape_valid(candidate_shape, existing_rects, map_size):
-			# Cria a sala
-			create_shape(gridmap, candidate_shape)
-			
-			# Adiciona sala no array de salas
-			rect_rooms.append(candidate_shape)
-			
-			# Adiciona retângulos da sala no array de retângulos existentes
-			existing_rects.append_array(candidate_shape)
-			rooms_created += 1
-		else:
-			attempts += 1
-			
+		# Cria a sala
+		create_shape(gridmap, shape)
+		
+		# Adiciona sala no array de salas
+		rect_rooms.append(shape)
 
 	# Cria paredes 'internas'
-	UGen.add_room_walls(gridmap, map_size)
+	UGen.add_room_walls(gridmap, UGen.MAP_SIZE)
 	
 # Cria sala retangular
-func create_rect_room(map_size: int) -> Array[Rect2i]:
+func create_rect_room(origin: Vector2i, cell_size: int) -> Array[Rect2i]:
 	var w = randi_range(ROOM_MIN_WIDTH, ROOM_MAX_WIDTH)
 	var h = randi_range(ROOM_MIN_LENGTH, ROOM_MAX_LENGTH)
-	var x = randi_range(BORDER_MARGIN, map_size - w - BORDER_MARGIN)
-	var y = randi_range(BORDER_MARGIN, map_size - h - BORDER_MARGIN)
+	var x = origin.x + randi_range(BORDER_MARGIN, cell_size - w - BORDER_MARGIN)
+	var y = origin.y + randi_range(BORDER_MARGIN, cell_size - h - BORDER_MARGIN)
 	
 	return [Rect2i(x, y, w, h)]
 
 # Cria sala em cruz
-func create_cross_room(map_size: int) -> Array[Rect2i]:
+func create_cross_room(origin: Vector2i, cell_size: int) -> Array[Rect2i]:
 	var length = randi_range(ROOM_MIN_LENGTH * UGen.SCALE_FACTOR, ROOM_MAX_LENGTH * UGen.SCALE_FACTOR)
 	var thickness = randi_range(max(3, int(length * 0.33)), int(length * 0.5))
 
-	var cx = randi_range(int(length * 0.5) + BORDER_MARGIN, map_size - int(length * 0.5) - BORDER_MARGIN)
-	var cy = randi_range(int(length * 0.5) + BORDER_MARGIN, map_size - int(length * 0.5) - BORDER_MARGIN)
+	var cx = origin.x + randi_range(int(length * 0.5) + BORDER_MARGIN, cell_size - (length - int(length * 0.5)) - BORDER_MARGIN)
+	var cy = origin.y + randi_range(int(length * 0.5) + BORDER_MARGIN, cell_size - (length - int(length * 0.5)) - BORDER_MARGIN)
 
 	var rect_h = Rect2i(cx - int(length * 0.5), cy - int(thickness * 0.5), length, thickness)
 	var rect_v = Rect2i(cx - int(thickness * 0.5), cy - int(length * 0.5), thickness, length)
@@ -84,7 +72,7 @@ func create_cross_room(map_size: int) -> Array[Rect2i]:
 	return [rect_h, rect_v]
 
 # Cria sala em T
-func create_t_room(map_size: int) -> Array[Rect2i]:
+func create_t_room(origin: Vector2i, cell_size: int) -> Array[Rect2i]:
 	var total_w = randi_range(ROOM_MIN_WIDTH * UGen.SCALE_FACTOR, ROOM_MAX_WIDTH * UGen.SCALE_FACTOR)
 	var total_h = randi_range(ROOM_MIN_LENGTH * UGen.SCALE_FACTOR, ROOM_MAX_LENGTH * UGen.SCALE_FACTOR)
 
@@ -93,29 +81,13 @@ func create_t_room(map_size: int) -> Array[Rect2i]:
 
 	var stem_w = randi_range(max(3, int(total_w * 0.33)), int(total_w * 0.5))
 
-	var x = randi_range(BORDER_MARGIN, map_size - total_w - BORDER_MARGIN)
-	var y = randi_range(BORDER_MARGIN, map_size - total_h - BORDER_MARGIN)
+	var x = origin.x + randi_range(BORDER_MARGIN, cell_size - total_w - BORDER_MARGIN)
+	var y = origin.y + randi_range(BORDER_MARGIN, cell_size - total_h - BORDER_MARGIN)
 
 	var rect_top = Rect2i(x, y, total_w, top_h)
 	var rect_stem = Rect2i(x + int(total_w * 0.5) - int(stem_w * 0.5), y + top_h, stem_w, stem_h)
 
 	return [rect_top, rect_stem]
-
-# Verifica se o formato/posição é válido
-func is_shape_valid(new_shape: Array[Rect2i], existing_shapes: Array[Rect2i], map_size: int) -> bool:
-	for part in new_shape:
-		# Verifica se está nos limites do mapa
-		if part.position.x < BORDER_MARGIN or part.position.y < BORDER_MARGIN:
-			return false
-		if part.end.x > map_size - BORDER_MARGIN or part.end.y > map_size - BORDER_MARGIN:
-			return false
-			
-		# Verifica colisão com outras salas
-		for other in existing_shapes:
-			# Garante pelo menos 2 blocos de parede entre o chão de salas diferentes
-			if part.grow(1).intersects(other):
-				return false
-	return true
 
 func spawn_dungeon_elements(gridmap: GridMap):
 	dungeon_room_rects_to_tiles()

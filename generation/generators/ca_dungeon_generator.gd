@@ -23,7 +23,7 @@ const BASE_2D_DIRECTIONS := [
 	Vector2i(0, -1)
 ]
 
-func generate_dungeon_ca(gridmap: GridMap, map_size: int = UGen.MAP_SIZE, room_count: int = UGen.ROOM_COUNT):
+func generate_dungeon_ca(gridmap: GridMap, room_count: int = UGen.ROOM_COUNT):
 	UGen.portal_links = {}
 	
 	# Limpa as salas existentes e seus elementos
@@ -33,15 +33,15 @@ func generate_dungeon_ca(gridmap: GridMap, map_size: int = UGen.MAP_SIZE, room_c
 	# Limpa todo o GridMap
 	gridmap.clear()
 	
+	var cell_size := UGen.setup_room_grid(room_count, maxi(ROOM_MAX_WIDTH, ROOM_MAX_LENGTH))
+	
 	# Preenche o mapa todo com paredes de solo
-	UGen.fill_map_with_solids(gridmap, map_size)
+	UGen.fill_map_with_solids(gridmap, UGen.MAP_SIZE)
 
-	var occupied := {}
-
-	var rooms_created := 0
+	var index := 0
 	var attempts := 0
 
-	while rooms_created < room_count and attempts < UGen.ATTEMPTS:
+	while index < room_count and attempts < UGen.ATTEMPTS:
 
 		var room_width = randi_range(ROOM_MIN_WIDTH, ROOM_MAX_WIDTH)
 		var room_height = randi_range(ROOM_MIN_LENGTH, ROOM_MAX_LENGTH)
@@ -62,25 +62,20 @@ func generate_dungeon_ca(gridmap: GridMap, map_size: int = UGen.MAP_SIZE, room_c
 			else:
 				room_tiles = main_region
 		
-		var offset_x = randi_range(1, map_size - room_width - 1)
-		var offset_y = randi_range(1, map_size - room_height - 1)
+		var origin := UGen.room_cell_origin(index, room_count, cell_size)
+		var offset_x = origin.x + randi_range(1, cell_size - room_width - 1)
+		var offset_y = origin.y + randi_range(1, cell_size - room_height - 1)
 
-		if is_room_valid(room_tiles, offset_x, offset_y, occupied, map_size):
+		var room = create_room(gridmap, room_tiles, offset_x, offset_y)
+		
+		UGen.rooms.append(room)
 
-			var room = create_room(gridmap, room_tiles, offset_x, offset_y)
-			
-			UGen.rooms.append(room)
-
-			for tile in room_tiles:
-				occupied[Vector2i(tile.x + offset_x, tile.y + offset_y)] = true
-
-			rooms_created += 1
-		else:
-			attempts += 1
+		index += 1
+		attempts = 0
 
 	
 	# Cria paredes 'internas'
-	UGen.add_room_walls(gridmap, map_size)
+	UGen.add_room_walls(gridmap, UGen.MAP_SIZE)
 
 func generate_ca_room(width: int, height: int) -> Array[Vector2i]:
 	var grid = []
@@ -125,23 +120,6 @@ func cellular_gen(grid: Array, width: int, height: int) -> Array:
 
 	return new_grid
 		
-func is_room_valid(room_tiles, offset_x, offset_y, occupied, map_size):
-	for tile in room_tiles:
-		var world_pos = Vector2i(tile.x + offset_x, tile.y + offset_y)
-		
-		if world_pos.x <= 0 or world_pos.y <= 0:
-			return false
-		elif world_pos.x >= map_size-1 or world_pos.y >= map_size-1:
-			return false
-			
-		for dx in [-1, 0, 1]:
-			for dy in [-1, 0, 1]:
-				var neighbor_pos = world_pos + Vector2i(dx, dy)
-				if occupied.has(neighbor_pos):
-					return false
-
-	return true
-
 func create_room(gridmap: GridMap, room_tiles, offset_x, offset_y) -> Array[Vector3i]:
 	var room : Array[Vector3i] = []
 	for tile in room_tiles:
