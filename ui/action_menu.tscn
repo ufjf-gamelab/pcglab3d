@@ -1,0 +1,1083 @@
+[gd_scene format=3 uid="uid://c8kqi653osk6g"]
+
+[ext_resource type="Script" uid="uid://byte8v8u0wvd2" path="res://ui/action_menu.gd" id="1_mkxff"]
+[ext_resource type="Theme" uid="uid://ht66eayqyt1a" path="res://ui/lab_theme.tres" id="2_r8wle"]
+[ext_resource type="Texture2D" uid="uid://cvhq24lbln45t" path="res://assets/sprites/icons/wall.png" id="3_s89a0"]
+[ext_resource type="Texture2D" uid="uid://8gsnrj87ww2f" path="res://assets/sprites/icons/floor.png" id="4_vzhv6"]
+[ext_resource type="Texture2D" uid="uid://cc70wb0dvq8tt" path="res://assets/sprites/icons/coin.png" id="5_baldp"]
+[ext_resource type="Texture2D" uid="uid://chsko7bb58pv6" path="res://assets/sprites/icons/enemy.png" id="6_77dpe"]
+[ext_resource type="Texture2D" uid="uid://b0hh8atlifluo" path="res://assets/sprites/icons/portal.png" id="7_b7xvr"]
+[ext_resource type="Texture2D" uid="uid://c1ys7wbck68ly" path="res://assets/sprites/icons/spawn.png" id="8_z1vza"]
+[ext_resource type="Texture2D" uid="uid://chf6lo71f5ipc" path="res://assets/sprites/icons/campfire.png" id="9_2used"]
+[ext_resource type="Texture2D" uid="uid://dexdqoy54rink" path="res://assets/sprites/ui/cursor.svg" id="10_d34h4"]
+[ext_resource type="Texture2D" uid="uid://bbpb1axnb63wr" path="res://assets/sprites/ui/plus.svg" id="11_xcjvp"]
+[ext_resource type="Texture2D" uid="uid://ndm1huwcy1vb" path="res://assets/sprites/ui/trash.svg" id="12_ejk8n"]
+[ext_resource type="Texture2D" uid="uid://ddxds2cvl5id0" path="res://assets/sprites/ui/route.svg" id="13_fbdc7"]
+[ext_resource type="Texture2D" uid="uid://b6tmqsldyjucv" path="res://assets/sprites/ui/play.svg" id="14_0s3zz"]
+[ext_resource type="Texture2D" uid="uid://uxi7bxlpxp0d" path="res://assets/sprites/ui/flask.svg" id="15_81e5u"]
+[ext_resource type="Texture2D" uid="uid://1d25wqgj01kb" path="res://assets/sprites/ui/dice.svg" id="16_6q0tl"]
+[ext_resource type="Texture2D" uid="uid://cbvqhfut47skg" path="res://assets/sprites/ui/refresh.svg" id="17_148ga"]
+[ext_resource type="Texture2D" uid="uid://cyi3vb6sguiac" path="res://assets/sprites/ui/save.svg" id="18_519hg"]
+[ext_resource type="Texture2D" uid="uid://cpi0in2ld8oas" path="res://assets/sprites/ui/folder_open.svg" id="19_au1hp"]
+[ext_resource type="Texture2D" uid="uid://bhdaocje6e0oi" path="res://assets/sprites/ui/map_route.svg" id="20_iays1"]
+[ext_resource type="Texture2D" uid="uid://bbtx7n2xk5axo" path="res://assets/sprites/ui/move.svg" id="21_djd3n"]
+
+[sub_resource type="Gradient" id="Gradient_g22uf"]
+colors = PackedColorArray(0.5, 0.5, 0, 1, 0, 0, 0.6, 1)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_wuz58"]
+gradient = SubResource("Gradient_g22uf")
+height = 6
+
+[sub_resource type="ButtonGroup" id="ButtonGroup_juzdr"]
+
+[sub_resource type="ButtonGroup" id="ButtonGroup_dg1j8"]
+
+[node name="ActionMenu" type="CanvasLayer" unique_id=556928950]
+script = ExtResource("1_mkxff")
+
+[node name="Root" type="Control" parent="." unique_id=1748203915]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme = ExtResource("2_r8wle")
+
+[node name="TopBar" type="PanelContainer" parent="Root" unique_id=2086132998]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 48.0
+grow_horizontal = 2
+theme_type_variation = &"TopBar"
+
+[node name="Margin" type="MarginContainer" parent="Root/TopBar" unique_id=1773711575]
+layout_mode = 2
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_right = 10
+
+[node name="HBox" type="HBoxContainer" parent="Root/TopBar/Margin" unique_id=2137115399]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Modes" type="PanelContainer" parent="Root/TopBar/Margin/HBox" unique_id=2016486003]
+layout_mode = 2
+size_flags_vertical = 4
+theme_type_variation = &"SegmentPanel"
+
+[node name="HBox" type="HBoxContainer" parent="Root/TopBar/Margin/HBox/Modes" unique_id=1881644014]
+layout_mode = 2
+theme_override_constants/separation = 2
+
+[node name="Edit" type="Button" parent="Root/TopBar/Margin/HBox/Modes/HBox" unique_id=279423724]
+layout_mode = 2
+theme_type_variation = &"SegmentButton"
+toggle_mode = true
+button_pressed = true
+text = "Editar"
+metadata/action = &"show_editor"
+
+[node name="Play" type="Button" parent="Root/TopBar/Margin/HBox/Modes/HBox" unique_id=136671725]
+layout_mode = 2
+theme_type_variation = &"SegmentButton"
+text = "Jogar (Tab)"
+icon = ExtResource("14_0s3zz")
+metadata/action = &"toggle_mode"
+
+[node name="Experiment" type="Button" parent="Root/TopBar/Margin/HBox/Modes/HBox" unique_id=1371368787]
+layout_mode = 2
+theme_type_variation = &"SegmentButton"
+toggle_mode = true
+text = "Experimento (I)"
+icon = ExtResource("15_81e5u")
+metadata/action = &"toggle_experiment"
+
+[node name="Sep1" type="VSeparator" parent="Root/TopBar/Margin/HBox" unique_id=758727549]
+layout_mode = 2
+
+[node name="GeneratorLabel" type="Label" parent="Root/TopBar/Margin/HBox" unique_id=656559873]
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+text = "Gerador"
+
+[node name="GeneratorSelect" type="OptionButton" parent="Root/TopBar/Margin/HBox" unique_id=914293600]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(140, 0)
+layout_mode = 2
+size_flags_vertical = 4
+selected = 0
+fit_to_longest_item = false
+item_count = 3
+popup/item_0/text = "Salas geométricas"
+popup/item_0/id = 0
+popup/item_1/text = "Autômato celular"
+popup/item_1/id = 1
+popup/item_2/text = "Particionamento binário (BSP)"
+popup/item_2/id = 2
+
+[node name="Sep2" type="VSeparator" parent="Root/TopBar/Margin/HBox" unique_id=1203093897]
+layout_mode = 2
+
+[node name="SpawnLabel" type="Label" parent="Root/TopBar/Margin/HBox" unique_id=1898285169]
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+text = "Spawn"
+
+[node name="SpawnSelect" type="OptionButton" parent="Root/TopBar/Margin/HBox" unique_id=1633170874]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(110, 0)
+layout_mode = 2
+size_flags_vertical = 4
+selected = 0
+fit_to_longest_item = false
+item_count = 2
+popup/item_0/text = "Aleatório"
+popup/item_0/id = 0
+popup/item_1/text = "Inteligente"
+popup/item_1/id = 1
+
+[node name="Sep3" type="VSeparator" parent="Root/TopBar/Margin/HBox" unique_id=1004678526]
+layout_mode = 2
+
+[node name="SeedLabel" type="Label" parent="Root/TopBar/Margin/HBox" unique_id=838368280]
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+text = "Seed"
+
+[node name="Seed" type="LineEdit" parent="Root/TopBar/Margin/HBox" unique_id=868970614]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(100, 0)
+layout_mode = 2
+size_flags_vertical = 4
+placeholder_text = "seed aleatória"
+
+[node name="RandomSeed" type="Button" parent="Root/TopBar/Margin/HBox" unique_id=379823433]
+layout_mode = 2
+size_flags_vertical = 4
+tooltip_text = "Sortear seed"
+icon = ExtResource("16_6q0tl")
+metadata/action = &"random_seed"
+
+[node name="Sep4" type="VSeparator" parent="Root/TopBar/Margin/HBox" unique_id=2062035738]
+layout_mode = 2
+
+[node name="Generate" type="Button" parent="Root/TopBar/Margin/HBox" unique_id=1658975055]
+layout_mode = 2
+size_flags_vertical = 4
+theme_type_variation = &"PrimaryButton"
+text = "Gerar (G)"
+metadata/action = &"generate_dungeon"
+
+[node name="Spacer" type="Control" parent="Root/TopBar/Margin/HBox" unique_id=512310753]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="Save" type="Button" parent="Root/TopBar/Margin/HBox" unique_id=674198346]
+layout_mode = 2
+size_flags_vertical = 4
+tooltip_text = "Salvar mapa (Ctrl+S)"
+icon = ExtResource("18_519hg")
+metadata/action = &"save"
+
+[node name="Load" type="Button" parent="Root/TopBar/Margin/HBox" unique_id=1054714481]
+layout_mode = 2
+size_flags_vertical = 4
+tooltip_text = "Carregar mapa (Ctrl+O)"
+icon = ExtResource("19_au1hp")
+metadata/action = &"load"
+
+[node name="ToolBar" type="PanelContainer" parent="Root" unique_id=130227908]
+layout_mode = 1
+anchors_preset = 9
+anchor_bottom = 1.0
+offset_top = 48.0
+offset_right = 60.0
+offset_bottom = -32.0
+grow_vertical = 2
+theme_type_variation = &"ToolPanel"
+
+[node name="VBox" type="VBoxContainer" parent="Root/ToolBar" unique_id=574678015]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Select" type="Button" parent="Root/ToolBar/VBox" unique_id=1431784635]
+custom_minimum_size = Vector2(44, 58)
+layout_mode = 2
+tooltip_text = "Selecionar (V)"
+theme_type_variation = &"ToolButton"
+toggle_mode = true
+button_pressed = true
+button_group = SubResource("ButtonGroup_juzdr")
+metadata/tool = 0
+
+[node name="VBox" type="VBoxContainer" parent="Root/ToolBar/VBox/Select" unique_id=1257634592]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+alignment = 1
+
+[node name="Icon" type="TextureRect" parent="Root/ToolBar/VBox/Select/VBox" unique_id=410402403]
+custom_minimum_size = Vector2(18, 18)
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+texture = ExtResource("10_d34h4")
+stretch_mode = 5
+
+[node name="Key" type="Label" parent="Root/ToolBar/VBox/Select/VBox" unique_id=1095996211]
+layout_mode = 2
+theme_override_font_sizes/font_size = 10
+text = "V"
+horizontal_alignment = 1
+
+[node name="Build" type="Button" parent="Root/ToolBar/VBox" unique_id=1077175829]
+custom_minimum_size = Vector2(44, 58)
+layout_mode = 2
+tooltip_text = "Construir (B)"
+theme_type_variation = &"ToolButton"
+toggle_mode = true
+button_group = SubResource("ButtonGroup_juzdr")
+metadata/tool = 1
+
+[node name="VBox" type="VBoxContainer" parent="Root/ToolBar/VBox/Build" unique_id=1424151429]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+alignment = 1
+
+[node name="Icon" type="TextureRect" parent="Root/ToolBar/VBox/Build/VBox" unique_id=385557343]
+custom_minimum_size = Vector2(18, 18)
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+texture = ExtResource("11_xcjvp")
+stretch_mode = 5
+
+[node name="Key" type="Label" parent="Root/ToolBar/VBox/Build/VBox" unique_id=179332025]
+layout_mode = 2
+theme_override_font_sizes/font_size = 10
+text = "B"
+horizontal_alignment = 1
+
+[node name="Erase" type="Button" parent="Root/ToolBar/VBox" unique_id=2036295813]
+custom_minimum_size = Vector2(44, 58)
+layout_mode = 2
+tooltip_text = "Apagar (X)"
+theme_type_variation = &"ToolButton"
+toggle_mode = true
+button_group = SubResource("ButtonGroup_juzdr")
+metadata/tool = 2
+
+[node name="VBox" type="VBoxContainer" parent="Root/ToolBar/VBox/Erase" unique_id=1245278506]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+alignment = 1
+
+[node name="Icon" type="TextureRect" parent="Root/ToolBar/VBox/Erase/VBox" unique_id=350173011]
+custom_minimum_size = Vector2(18, 18)
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+texture = ExtResource("12_ejk8n")
+stretch_mode = 5
+
+[node name="Key" type="Label" parent="Root/ToolBar/VBox/Erase/VBox" unique_id=1136046418]
+layout_mode = 2
+theme_override_font_sizes/font_size = 10
+text = "X"
+horizontal_alignment = 1
+
+[node name="Move" type="Button" parent="Root/ToolBar/VBox" unique_id=107821644]
+custom_minimum_size = Vector2(44, 58)
+layout_mode = 2
+tooltip_text = "Mover (M)"
+theme_type_variation = &"ToolButton"
+toggle_mode = true
+button_group = SubResource("ButtonGroup_juzdr")
+metadata/tool = 4
+
+[node name="VBox" type="VBoxContainer" parent="Root/ToolBar/VBox/Move" unique_id=1158423011]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+alignment = 1
+
+[node name="Icon" type="TextureRect" parent="Root/ToolBar/VBox/Move/VBox" unique_id=1630711431]
+custom_minimum_size = Vector2(18, 18)
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+texture = ExtResource("21_djd3n")
+stretch_mode = 5
+
+[node name="Key" type="Label" parent="Root/ToolBar/VBox/Move/VBox" unique_id=1151475860]
+layout_mode = 2
+theme_override_font_sizes/font_size = 10
+text = "M"
+horizontal_alignment = 1
+
+[node name="Sep" type="HSeparator" parent="Root/ToolBar/VBox" unique_id=539691215]
+layout_mode = 2
+
+[node name="Link" type="Button" parent="Root/ToolBar/VBox" unique_id=153186663]
+custom_minimum_size = Vector2(44, 58)
+layout_mode = 2
+tooltip_text = "Ligar portais (L)"
+theme_type_variation = &"ToolButton"
+toggle_mode = true
+button_group = SubResource("ButtonGroup_juzdr")
+metadata/tool = 3
+
+[node name="VBox" type="VBoxContainer" parent="Root/ToolBar/VBox/Link" unique_id=582873005]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+alignment = 1
+
+[node name="Icon" type="TextureRect" parent="Root/ToolBar/VBox/Link/VBox" unique_id=1310999865]
+custom_minimum_size = Vector2(18, 18)
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+texture = ExtResource("13_fbdc7")
+stretch_mode = 5
+
+[node name="Key" type="Label" parent="Root/ToolBar/VBox/Link/VBox" unique_id=1609020039]
+layout_mode = 2
+theme_override_font_sizes/font_size = 10
+text = "L"
+horizontal_alignment = 1
+
+[node name="SidePanel" type="PanelContainer" parent="Root" unique_id=327418003]
+layout_mode = 1
+anchors_preset = 11
+anchor_left = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -280.0
+offset_top = 48.0
+offset_bottom = -32.0
+grow_horizontal = 0
+grow_vertical = 2
+theme_type_variation = &"SidePanel"
+
+[node name="VBox" type="VBoxContainer" parent="Root/SidePanel" unique_id=284198446]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="ViewLabel" type="Label" parent="Root/SidePanel/VBox" unique_id=1624730996]
+layout_mode = 2
+theme_type_variation = &"SectionLabel"
+text = "Visualização"
+uppercase = true
+
+[node name="ShowLinks" type="CheckBox" parent="Root/SidePanel/VBox" unique_id=1169964136]
+layout_mode = 2
+button_pressed = true
+text = "Portais"
+metadata/action = &"toggle_portal_links"
+
+[node name="ShowPath" type="CheckBox" parent="Root/SidePanel/VBox" unique_id=1004623979]
+layout_mode = 2
+button_pressed = true
+text = "Caminho"
+metadata/action = &"toggle_path"
+
+[node name="Sep1" type="HSeparator" parent="Root/SidePanel/VBox" unique_id=142046783]
+layout_mode = 2
+
+[node name="HeatmapHeader" type="HBoxContainer" parent="Root/SidePanel/VBox" unique_id=1200872961]
+layout_mode = 2
+
+[node name="HeatmapLabel" type="Label" parent="Root/SidePanel/VBox/HeatmapHeader" unique_id=1447902066]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"SectionLabel"
+text = "Heatmap"
+uppercase = true
+
+[node name="Recalculate" type="Button" parent="Root/SidePanel/VBox/HeatmapHeader" unique_id=1676701989]
+layout_mode = 2
+text = "Recalcular (R)"
+icon = ExtResource("17_148ga")
+metadata/action = &"recalculate_heatmaps"
+
+[node name="AutoHeatmap" type="CheckButton" parent="Root/SidePanel/VBox" unique_id=259771579]
+layout_mode = 2
+button_pressed = true
+text = "Recalcular automaticamente"
+metadata/action = &"toggle_auto_heatmap"
+
+[node name="None" type="HBoxContainer" parent="Root/SidePanel/VBox" unique_id=1026196329]
+layout_mode = 2
+
+[node name="Option" type="CheckBox" parent="Root/SidePanel/VBox/None" unique_id=870938807]
+layout_mode = 2
+size_flags_horizontal = 3
+button_pressed = true
+text = "Nenhum"
+metadata/action = &"hide_heatmaps"
+
+[node name="Enemies" type="HBoxContainer" parent="Root/SidePanel/VBox" unique_id=1755225194]
+layout_mode = 2
+
+[node name="Option" type="CheckBox" parent="Root/SidePanel/VBox/Enemies" unique_id=223597416]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Inimigos"
+metadata/action = &"show_enemies_heatmaps"
+
+[node name="Key" type="Label" parent="Root/SidePanel/VBox/Enemies" unique_id=541580072]
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+text = "Alt+1"
+
+[node name="Coins" type="HBoxContainer" parent="Root/SidePanel/VBox" unique_id=1781699512]
+layout_mode = 2
+
+[node name="Option" type="CheckBox" parent="Root/SidePanel/VBox/Coins" unique_id=175826944]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Moedas"
+metadata/action = &"show_coins_heatmaps"
+
+[node name="Key" type="Label" parent="Root/SidePanel/VBox/Coins" unique_id=1365133055]
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+text = "Alt+2"
+
+[node name="Banners" type="HBoxContainer" parent="Root/SidePanel/VBox" unique_id=892648344]
+layout_mode = 2
+
+[node name="Option" type="CheckBox" parent="Root/SidePanel/VBox/Banners" unique_id=1512856794]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Fogueiras"
+metadata/action = &"show_banners_heatmaps"
+
+[node name="Key" type="Label" parent="Root/SidePanel/VBox/Banners" unique_id=469218185]
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+text = "Alt+3"
+
+[node name="Portals" type="HBoxContainer" parent="Root/SidePanel/VBox" unique_id=879090998]
+layout_mode = 2
+
+[node name="Option" type="CheckBox" parent="Root/SidePanel/VBox/Portals" unique_id=1314465865]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Portais"
+metadata/action = &"show_portals_heatmaps"
+
+[node name="Key" type="Label" parent="Root/SidePanel/VBox/Portals" unique_id=1731629323]
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+text = "Alt+4"
+
+[node name="Sep2" type="HSeparator" parent="Root/SidePanel/VBox" unique_id=1947144574]
+layout_mode = 2
+
+[node name="PathLabel" type="Label" parent="Root/SidePanel/VBox" unique_id=891742452]
+layout_mode = 2
+theme_type_variation = &"SectionLabel"
+text = "Caminhos"
+uppercase = true
+
+[node name="AllPaths" type="Button" parent="Root/SidePanel/VBox" unique_id=1328461111]
+layout_mode = 2
+text = "Gerar caminhos (P)"
+icon = ExtResource("20_iays1")
+metadata/action = &"pathfinding"
+
+[node name="RoomInfo" type="VBoxContainer" parent="Root/SidePanel/VBox" unique_id=1913550402]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Sep" type="HSeparator" parent="Root/SidePanel/VBox/RoomInfo" unique_id=312939215]
+layout_mode = 2
+
+[node name="RoomLabel" type="Label" parent="Root/SidePanel/VBox/RoomInfo" unique_id=414869688]
+layout_mode = 2
+theme_type_variation = &"SectionLabel"
+text = "Sala selecionada"
+uppercase = true
+
+[node name="RoomName" type="Label" parent="Root/SidePanel/VBox/RoomInfo" unique_id=769260489]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Sala 1"
+
+[node name="Grid" type="GridContainer" parent="Root/SidePanel/VBox/RoomInfo" unique_id=1058784640]
+layout_mode = 2
+theme_override_constants/h_separation = 16
+theme_override_constants/v_separation = 6
+columns = 2
+
+[node name="RoomTilesLabel" type="Label" parent="Root/SidePanel/VBox/RoomInfo/Grid" unique_id=381157151]
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+text = "Tiles"
+
+[node name="RoomTiles" type="Label" parent="Root/SidePanel/VBox/RoomInfo/Grid" unique_id=1182836970]
+unique_name_in_owner = true
+layout_mode = 2
+text = "-"
+
+[node name="RoomEnemiesLabel" type="Label" parent="Root/SidePanel/VBox/RoomInfo/Grid" unique_id=1369357945]
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+text = "Inimigos"
+
+[node name="RoomEnemies" type="Label" parent="Root/SidePanel/VBox/RoomInfo/Grid" unique_id=661510858]
+unique_name_in_owner = true
+layout_mode = 2
+text = "-"
+
+[node name="RoomCoinsLabel" type="Label" parent="Root/SidePanel/VBox/RoomInfo/Grid" unique_id=1450454966]
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+text = "Moedas"
+
+[node name="RoomCoins" type="Label" parent="Root/SidePanel/VBox/RoomInfo/Grid" unique_id=1297665185]
+unique_name_in_owner = true
+layout_mode = 2
+text = "-"
+
+[node name="RoomCampfiresLabel" type="Label" parent="Root/SidePanel/VBox/RoomInfo/Grid" unique_id=1251119078]
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+text = "Fogueiras"
+
+[node name="RoomCampfires" type="Label" parent="Root/SidePanel/VBox/RoomInfo/Grid" unique_id=1605090192]
+unique_name_in_owner = true
+layout_mode = 2
+text = "-"
+
+[node name="RoomFromLabel" type="Label" parent="Root/SidePanel/VBox/RoomInfo/Grid" unique_id=511415067]
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+text = "Entrada"
+
+[node name="RoomFrom" type="Label" parent="Root/SidePanel/VBox/RoomInfo/Grid" unique_id=244051926]
+unique_name_in_owner = true
+layout_mode = 2
+text = "-"
+
+[node name="RoomToLabel" type="Label" parent="Root/SidePanel/VBox/RoomInfo/Grid" unique_id=1487019473]
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+text = "Saída"
+
+[node name="RoomTo" type="Label" parent="Root/SidePanel/VBox/RoomInfo/Grid" unique_id=1148688297]
+unique_name_in_owner = true
+layout_mode = 2
+text = "-"
+
+[node name="HeatmapDetails" type="PanelContainer" parent="Root" unique_id=2014497647]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(230, 0)
+layout_mode = 0
+offset_left = 72.0
+offset_top = 60.0
+offset_right = 302.0
+offset_bottom = 60.0
+theme_type_variation = &"DetailsPanel"
+
+[node name="VBox" type="VBoxContainer" parent="Root/HeatmapDetails" unique_id=1898633707]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Header" type="VBoxContainer" parent="Root/HeatmapDetails/VBox" unique_id=799272746]
+layout_mode = 2
+theme_override_constants/separation = 2
+
+[node name="Label" type="Label" parent="Root/HeatmapDetails/VBox/Header" unique_id=799272747]
+layout_mode = 2
+theme_type_variation = &"SectionLabel"
+text = "Heatmap"
+uppercase = true
+
+[node name="Scale" type="HBoxContainer" parent="Root/HeatmapDetails/VBox" unique_id=799272745]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="ScaleMin" type="Label" parent="Root/HeatmapDetails/VBox/Scale" unique_id=1871590638]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+text = "0"
+
+[node name="ScaleBar" type="TextureRect" parent="Root/HeatmapDetails/VBox/Scale" unique_id=1556262879]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 6)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+texture = SubResource("GradientTexture2D_wuz58")
+expand_mode = 1
+
+[node name="ScaleMax" type="Label" parent="Root/HeatmapDetails/VBox/Scale" unique_id=899149528]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+text = "1,0"
+
+[node name="Decay" type="Label" parent="Root/HeatmapDetails/VBox" unique_id=1652462058]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+text = "Decaimento linear"
+autowrap_mode = 3
+
+[node name="Elements" type="GridContainer" parent="Root/HeatmapDetails/VBox" unique_id=1913685998]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/h_separation = 10
+theme_override_constants/v_separation = 4
+columns = 3
+
+[node name="Header" type="Label" parent="Root/HeatmapDetails/VBox/Elements" unique_id=1703744219]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"MutedLabel"
+
+[node name="HeaderMax" type="Label" parent="Root/HeatmapDetails/VBox/Elements" unique_id=1047904407]
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+text = "Máx."
+
+[node name="HeaderRange" type="Label" parent="Root/HeatmapDetails/VBox/Elements" unique_id=608770553]
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+text = "Alcance"
+
+[node name="Element1" type="Label" parent="Root/HeatmapDetails/VBox/Elements" unique_id=584610164]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "-"
+text_overrun_behavior = 3
+
+[node name="Element1Max" type="Label" parent="Root/HeatmapDetails/VBox/Elements" unique_id=1510147443]
+unique_name_in_owner = true
+layout_mode = 2
+text = "-"
+
+[node name="Element1Range" type="Label" parent="Root/HeatmapDetails/VBox/Elements" unique_id=1779475365]
+unique_name_in_owner = true
+layout_mode = 2
+text = "-"
+
+[node name="Element2" type="Label" parent="Root/HeatmapDetails/VBox/Elements" unique_id=1940421659]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "-"
+text_overrun_behavior = 3
+
+[node name="Element2Max" type="Label" parent="Root/HeatmapDetails/VBox/Elements" unique_id=1709766993]
+unique_name_in_owner = true
+layout_mode = 2
+text = "-"
+
+[node name="Element2Range" type="Label" parent="Root/HeatmapDetails/VBox/Elements" unique_id=613834406]
+unique_name_in_owner = true
+layout_mode = 2
+text = "-"
+
+[node name="Element3" type="Label" parent="Root/HeatmapDetails/VBox/Elements" unique_id=1963003176]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "-"
+text_overrun_behavior = 3
+
+[node name="Element3Max" type="Label" parent="Root/HeatmapDetails/VBox/Elements" unique_id=1348809198]
+unique_name_in_owner = true
+layout_mode = 2
+text = "-"
+
+[node name="Element3Range" type="Label" parent="Root/HeatmapDetails/VBox/Elements" unique_id=1504880943]
+unique_name_in_owner = true
+layout_mode = 2
+text = "-"
+
+[node name="Element4" type="Label" parent="Root/HeatmapDetails/VBox/Elements" unique_id=1963003177]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "-"
+text_overrun_behavior = 3
+
+[node name="Element4Max" type="Label" parent="Root/HeatmapDetails/VBox/Elements" unique_id=1348809199]
+unique_name_in_owner = true
+layout_mode = 2
+text = "-"
+
+[node name="Element4Range" type="Label" parent="Root/HeatmapDetails/VBox/Elements" unique_id=1504880944]
+unique_name_in_owner = true
+layout_mode = 2
+text = "-"
+
+[node name="Palette" type="PanelContainer" parent="Root" unique_id=704031239]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -20.0
+offset_top = -120.0
+offset_right = 20.0
+offset_bottom = -44.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_type_variation = &"FloatingPanel"
+
+[node name="HBox" type="HBoxContainer" parent="Root/Palette" unique_id=1518481902]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Wall" type="Button" parent="Root/Palette/HBox" unique_id=775149770]
+custom_minimum_size = Vector2(76, 104)
+layout_mode = 2
+theme_type_variation = &"PaletteButton"
+toggle_mode = true
+button_pressed = true
+button_group = SubResource("ButtonGroup_dg1j8")
+metadata/structure = 0
+
+[node name="VBox" type="VBoxContainer" parent="Root/Palette/HBox/Wall" unique_id=1330477185]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 2
+alignment = 1
+
+[node name="Icon" type="TextureRect" parent="Root/Palette/HBox/Wall/VBox" unique_id=284116920]
+custom_minimum_size = Vector2(48, 48)
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+texture = ExtResource("3_s89a0")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Name" type="Label" parent="Root/Palette/HBox/Wall/VBox" unique_id=1848643424]
+layout_mode = 2
+text = "Parede"
+horizontal_alignment = 1
+
+[node name="Key" type="Label" parent="Root/Palette/HBox/Wall/VBox" unique_id=1847621587]
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+text = "1"
+horizontal_alignment = 1
+
+[node name="Floor" type="Button" parent="Root/Palette/HBox" unique_id=1118049897]
+custom_minimum_size = Vector2(76, 104)
+layout_mode = 2
+theme_type_variation = &"PaletteButton"
+toggle_mode = true
+button_group = SubResource("ButtonGroup_dg1j8")
+metadata/structure = 2
+
+[node name="VBox" type="VBoxContainer" parent="Root/Palette/HBox/Floor" unique_id=481461256]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 2
+alignment = 1
+
+[node name="Icon" type="TextureRect" parent="Root/Palette/HBox/Floor/VBox" unique_id=1641708576]
+custom_minimum_size = Vector2(48, 48)
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+texture = ExtResource("4_vzhv6")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Name" type="Label" parent="Root/Palette/HBox/Floor/VBox" unique_id=1137415390]
+layout_mode = 2
+text = "Chão"
+horizontal_alignment = 1
+
+[node name="Key" type="Label" parent="Root/Palette/HBox/Floor/VBox" unique_id=1209475832]
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+text = "2"
+horizontal_alignment = 1
+
+[node name="Coin" type="Button" parent="Root/Palette/HBox" unique_id=1368324660]
+custom_minimum_size = Vector2(76, 104)
+layout_mode = 2
+theme_type_variation = &"PaletteButton"
+toggle_mode = true
+button_group = SubResource("ButtonGroup_dg1j8")
+metadata/structure = 3
+
+[node name="VBox" type="VBoxContainer" parent="Root/Palette/HBox/Coin" unique_id=1799713167]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 2
+alignment = 1
+
+[node name="Icon" type="TextureRect" parent="Root/Palette/HBox/Coin/VBox" unique_id=1060894909]
+custom_minimum_size = Vector2(48, 48)
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+texture = ExtResource("5_baldp")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Name" type="Label" parent="Root/Palette/HBox/Coin/VBox" unique_id=1551106817]
+layout_mode = 2
+text = "Moeda"
+horizontal_alignment = 1
+
+[node name="Key" type="Label" parent="Root/Palette/HBox/Coin/VBox" unique_id=104385331]
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+text = "3"
+horizontal_alignment = 1
+
+[node name="Enemy" type="Button" parent="Root/Palette/HBox" unique_id=1479497263]
+custom_minimum_size = Vector2(76, 104)
+layout_mode = 2
+theme_type_variation = &"PaletteButton"
+toggle_mode = true
+button_group = SubResource("ButtonGroup_dg1j8")
+metadata/structure = 4
+
+[node name="VBox" type="VBoxContainer" parent="Root/Palette/HBox/Enemy" unique_id=451295738]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 2
+alignment = 1
+
+[node name="Icon" type="TextureRect" parent="Root/Palette/HBox/Enemy/VBox" unique_id=490904767]
+custom_minimum_size = Vector2(48, 48)
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+texture = ExtResource("6_77dpe")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Name" type="Label" parent="Root/Palette/HBox/Enemy/VBox" unique_id=1815851761]
+layout_mode = 2
+text = "Inimigo"
+horizontal_alignment = 1
+
+[node name="Key" type="Label" parent="Root/Palette/HBox/Enemy/VBox" unique_id=400378338]
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+text = "4"
+horizontal_alignment = 1
+
+[node name="Portal" type="Button" parent="Root/Palette/HBox" unique_id=483411619]
+custom_minimum_size = Vector2(76, 104)
+layout_mode = 2
+theme_type_variation = &"PaletteButton"
+toggle_mode = true
+button_group = SubResource("ButtonGroup_dg1j8")
+metadata/structure = 5
+
+[node name="VBox" type="VBoxContainer" parent="Root/Palette/HBox/Portal" unique_id=1245868677]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 2
+alignment = 1
+
+[node name="Icon" type="TextureRect" parent="Root/Palette/HBox/Portal/VBox" unique_id=794522732]
+custom_minimum_size = Vector2(48, 48)
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+texture = ExtResource("7_b7xvr")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Name" type="Label" parent="Root/Palette/HBox/Portal/VBox" unique_id=1546048211]
+layout_mode = 2
+text = "Portal"
+horizontal_alignment = 1
+
+[node name="Key" type="Label" parent="Root/Palette/HBox/Portal/VBox" unique_id=564109119]
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+text = "5"
+horizontal_alignment = 1
+
+[node name="Spawn" type="Button" parent="Root/Palette/HBox" unique_id=1852074987]
+custom_minimum_size = Vector2(76, 104)
+layout_mode = 2
+theme_type_variation = &"PaletteButton"
+toggle_mode = true
+button_group = SubResource("ButtonGroup_dg1j8")
+metadata/structure = 6
+
+[node name="VBox" type="VBoxContainer" parent="Root/Palette/HBox/Spawn" unique_id=1216836538]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 2
+alignment = 1
+
+[node name="Icon" type="TextureRect" parent="Root/Palette/HBox/Spawn/VBox" unique_id=520064666]
+custom_minimum_size = Vector2(48, 48)
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+texture = ExtResource("8_z1vza")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Name" type="Label" parent="Root/Palette/HBox/Spawn/VBox" unique_id=1350475216]
+layout_mode = 2
+text = "Spawn"
+horizontal_alignment = 1
+
+[node name="Key" type="Label" parent="Root/Palette/HBox/Spawn/VBox" unique_id=541607408]
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+text = "6"
+horizontal_alignment = 1
+
+[node name="Campfire" type="Button" parent="Root/Palette/HBox" unique_id=345459976]
+custom_minimum_size = Vector2(76, 104)
+layout_mode = 2
+theme_type_variation = &"PaletteButton"
+toggle_mode = true
+button_group = SubResource("ButtonGroup_dg1j8")
+metadata/structure = 7
+
+[node name="VBox" type="VBoxContainer" parent="Root/Palette/HBox/Campfire" unique_id=276796180]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 2
+alignment = 1
+
+[node name="Icon" type="TextureRect" parent="Root/Palette/HBox/Campfire/VBox" unique_id=311750907]
+custom_minimum_size = Vector2(48, 48)
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+texture = ExtResource("9_2used")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Name" type="Label" parent="Root/Palette/HBox/Campfire/VBox" unique_id=1015133949]
+layout_mode = 2
+text = "Fogueira"
+horizontal_alignment = 1
+
+[node name="Key" type="Label" parent="Root/Palette/HBox/Campfire/VBox" unique_id=602810650]
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+text = "7"
+horizontal_alignment = 1
+
+[node name="StatusBar" type="PanelContainer" parent="Root" unique_id=183608347]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -32.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_type_variation = &"StatusPanel"
+
+[node name="HBox" type="HBoxContainer" parent="Root/StatusBar" unique_id=1319792422]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="CellLabel" type="Label" parent="Root/StatusBar/HBox" unique_id=691770163]
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+text = "Célula"
+
+[node name="Cell" type="Label" parent="Root/StatusBar/HBox" unique_id=2118836331]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(70, 0)
+layout_mode = 2
+text = "-"
+
+[node name="RoomLabel" type="Label" parent="Root/StatusBar/HBox" unique_id=1330125661]
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+text = "Sala"
+
+[node name="Room" type="Label" parent="Root/StatusBar/HBox" unique_id=702542976]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(110, 0)
+layout_mode = 2
+text = "-"
