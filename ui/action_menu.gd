@@ -34,6 +34,10 @@ func _ready():
 	%RoomMin.value_changed.connect(func(value): %RoomMax.value = maxf(%RoomMax.value, value))
 	%RoomMax.value_changed.connect(func(value): %RoomMin.value = minf(%RoomMin.value, value))
 
+func _unhandled_input(event):
+	if event is InputEventMouseButton and event.pressed:
+		get_viewport().gui_release_focus()
+
 func get_selected_generator() -> int:
 	return %GeneratorSelect.get_selected_id()
 
