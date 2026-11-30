@@ -13,6 +13,9 @@ const MIN_TILES := 10
 
 const CONNECT_SMALL_REGIONS = true
 
+const CA_WALL := 1
+const CA_FLOOR := 0
+
 const BASE_2D_DIRECTIONS := [
 	Vector2i(1, 0),
 	Vector2i(-1, 0),
@@ -81,15 +84,18 @@ func generate_dungeon_ca(gridmap: GridMap, map_size: int = UGen.MAP_SIZE, room_c
 
 func generate_ca_room(width: int, height: int) -> Array[Vector2i]:
 	var grid = []
+	for x in range(width + 2):
+		grid.append([])
+		for y in range(height + 2):
+			grid[x].append(CA_WALL)
 
 	# Inicialização aleatória
-	for x in range(width):
-		grid.append([])
-		for y in range(height):
+	for x in range(1, width + 1):
+		for y in range(1, height + 1):
 			if randf() < P_WALL:
-				grid[x].append(UGen.SOLID_ID) # parede
+				grid[x][y] = CA_WALL # parede
 			else:
-				grid[x].append(UGen.FLOOR_ID) # chão
+				grid[x][y] = CA_FLOOR # chão
 
 	# Gerações de automatos celulares
 	for i in range(GEN_CA):
@@ -99,41 +105,25 @@ func generate_ca_room(width: int, height: int) -> Array[Vector2i]:
 
 	for x in range(width):
 		for y in range(height):
-			if grid[x][y] == UGen.FLOOR_ID:
+			if grid[x + 1][y + 1] == CA_FLOOR:
 				floor_tiles.append(Vector2i(x, y))
 
 	return floor_tiles
 	
-func cellular_gen(grid, width, height):
-	var new_grid = []
+func cellular_gen(grid: Array, width: int, height: int) -> Array:
+	var new_grid = grid.duplicate(true)
 
-	for x in range(width):
-		new_grid.append([])
-		for y in range(height):
-			var neighbors = count_wall_neighbors(grid, x, y, width, height)
-			if neighbors >= N_NEIGHBOR:
-				new_grid[x].append(UGen.SOLID_ID)
+	for x in range(1, width + 1):
+		for y in range(1, height + 1):
+			var walls: int = grid[x - 1][y - 1] + grid[x - 1][y] + grid[x - 1][y + 1] \
+				+ grid[x][y - 1] + grid[x][y + 1] \
+				+ grid[x + 1][y - 1] + grid[x + 1][y] + grid[x + 1][y + 1]
+			if walls >= N_NEIGHBOR:
+				new_grid[x][y] = CA_WALL
 			else:
-				new_grid[x].append(UGen.FLOOR_ID)
+				new_grid[x][y] = CA_FLOOR
 
 	return new_grid
-	
-func count_wall_neighbors(grid, x, y, width, height):
-	var count = 0
-	for dx in [-1, 0, 1]:
-		for dy in [-1, 0, 1]:
-
-			if dx == 0 and dy == 0:
-				continue
-
-			var nx = x + dx
-			var ny = y + dy
-			
-			# Considera fora do mapa como parede
-			if nx < 0 or ny < 0 or nx >= width or ny >= height or grid[nx][ny] == 1:
-				count += 1
-
-	return count
 		
 func is_room_valid(room_tiles, offset_x, offset_y, occupied, map_size):
 	for tile in room_tiles:
@@ -166,31 +156,36 @@ func spawn_dungeon_elements(gridmap: GridMap):
 	UGen.spawn_dungeon_elements(gridmap)
 
 func get_room_regions(room):
-	var visited = []
+	var visited = {}
 	var regions = []
+	var room_set = {}
+	for tile in room:
+		room_set[tile] = true
 
 	for tile in room:
 		if not visited.has(tile):
-			var region = flood_fill(tile, room, visited)
+			var region = flood_fill(tile, room_set, visited)
 			regions.append(region)
 
 	return regions
 
-func flood_fill(start, room, visited):
+func flood_fill(start, room_set, visited):
 	var queue = [start]
 	var region = []
+	var next = 0
 
-	while queue.size() > 0:
-		var current_tile = queue.pop_front()
+	while next < queue.size():
+		var current_tile = queue[next]
+		next += 1
 		if visited.has(current_tile):
 			continue
 			
-		visited.append(current_tile)
+		visited[current_tile] = true
 		region.append(current_tile)
 
 		for dir in BASE_2D_DIRECTIONS:
 			var neighbor_pos = current_tile + dir
-			if room.has(neighbor_pos):
+			if room_set.has(neighbor_pos):
 				queue.append(neighbor_pos)
 	return region
 
