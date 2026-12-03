@@ -23,14 +23,26 @@ func generate_dungeon_bsp(gridmap: GridMap):
 	UGen.add_room_walls(gridmap, MAP_SIZE)
 
 func split(partition: Rect2i) -> Array[Rect2i]:
-	
-	var vertical := partition.size.x >= partition.size.y
-	var length := partition.size.x if vertical else partition.size.y
-
-	if length < MIN_PARTITION * 2:
+	var longest := maxi(partition.size.x, partition.size.y)
+	if longest < MIN_PARTITION * 2:
+		return [partition]
+	if longest < MAX_PARTITION and randf() < STOP_CHANCE:
 		return [partition]
 
-	var cut := randi_range(MIN_PARTITION, length - MIN_PARTITION)
+	var vertical := randf() < 0.5
+	if partition.size.x > partition.size.y * 1.25:
+		vertical = true
+	elif partition.size.y > partition.size.x * 1.25:
+		vertical = false
+
+	var length := partition.size.x if vertical else partition.size.y
+	if length < MIN_PARTITION * 2:
+		vertical = not vertical
+		length = partition.size.x if vertical else partition.size.y
+
+	var min_cut := maxi(MIN_PARTITION, int(length * 0.3))
+	var max_cut := mini(length - MIN_PARTITION, int(length * 0.7))
+	var cut := randi_range(min_cut, max_cut)
 
 	var first := partition
 	var second := partition
