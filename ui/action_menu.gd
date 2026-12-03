@@ -59,6 +59,15 @@ func set_spawn_mode(id: int):
 func get_room_size() -> Vector2i:
 	return Vector2i(int(%RoomMin.value), int(%RoomMax.value))
 
+func get_map_size() -> int:
+	return int(%MapSize.value)
+
+func set_map_size_mode(enabled: bool):
+	for node in [$Root/TopBar/Margin/HBox/RoomSizeLabel, %RoomMin, $Root/TopBar/Margin/HBox/RoomSizeTo, %RoomMax]:
+		node.visible = not enabled
+	for node in [$Root/TopBar/Margin/HBox/MapSizeLabel, %MapSize]:
+		node.visible = enabled
+
 func set_room_size(size: Vector2i):
 	%RoomMax.value = size.y
 	%RoomMin.value = size.x

@@ -22,14 +22,14 @@
 [ext_resource type="Texture2D" uid="uid://bhdaocje6e0oi" path="res://assets/sprites/ui/map_route.svg" id="20_iays1"]
 [ext_resource type="Texture2D" uid="uid://bbtx7n2xk5axo" path="res://assets/sprites/ui/move.svg" id="21_djd3n"]
 
+[sub_resource type="ButtonGroup" id="ButtonGroup_juzdr"]
+
 [sub_resource type="Gradient" id="Gradient_g22uf"]
 colors = PackedColorArray(0.5, 0.5, 0, 1, 0, 0, 0.6, 1)
 
 [sub_resource type="GradientTexture2D" id="GradientTexture2D_wuz58"]
 gradient = SubResource("Gradient_g22uf")
 height = 6
-
-[sub_resource type="ButtonGroup" id="ButtonGroup_juzdr"]
 
 [sub_resource type="ButtonGroup" id="ButtonGroup_dg1j8"]
 
@@ -169,6 +169,22 @@ tooltip_text = "Tamanho máximo da sala"
 min_value = 3.0
 max_value = 40.0
 value = 10.0
+
+[node name="MapSizeLabel" type="Label" parent="Root/TopBar/Margin/HBox" unique_id=1902001888]
+visible = false
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+text = "Mapa"
+
+[node name="MapSize" type="SpinBox" parent="Root/TopBar/Margin/HBox" unique_id=1654647747]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+size_flags_vertical = 4
+tooltip_text = "Lado do mapa"
+min_value = 20.0
+max_value = 200.0
+value = 48.0
 
 [node name="Sep3" type="VSeparator" parent="Root/TopBar/Margin/HBox" unique_id=1004678526]
 layout_mode = 2
