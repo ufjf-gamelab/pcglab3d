@@ -254,13 +254,20 @@ func recalculate_room_heatmaps(gridmap: GridMap, index: int):
 	for key in room:
 		heatmaps[key][index] = room[key]
 
+func exit_portals_heatmap(gridmap: GridMap, entry: Vector3i, exits: Array[Vector3i]) -> Dictionary:
+	var heats := []
+	for exit in exits:
+		if exit != entry:
+			heats.append(create_heatmap_bfs(gridmap, exit, EXIT_PORTALS))
+	return create_same_element_type_combined_heatmap(heats)
+
 func room_heatmaps(gridmap: GridMap, index: int) -> Dictionary:
 	var elements_pos = UGen.rooms_elements_pos[index]
 	var room := {}
 	
 	# Recria heatmaps de portais (portais nao mudam de posicao)
 	room[ENTRY_PORTALS] = create_heatmap_bfs(gridmap, elements_pos["portal1_pos"], ENTRY_PORTALS)
-	room[EXIT_PORTALS] = create_heatmap_bfs(gridmap, elements_pos["portal2_pos"], EXIT_PORTALS)
+	room[EXIT_PORTALS] = exit_portals_heatmap(gridmap, elements_pos["portal1_pos"], elements_pos["exits_pos"])
 	
 	var room_enemies_heatmaps = []
 	var room_coins_heatmaps = []
