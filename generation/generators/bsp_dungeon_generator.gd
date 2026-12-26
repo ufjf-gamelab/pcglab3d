@@ -17,14 +17,14 @@ func generate_dungeon_bsp(gridmap: GridMap):
 	UGen.portal_links = {}
 	UGen.rooms.clear()
 	UGen.rooms_elements_pos.clear()
-	rect_rooms.clear()
-	corridors.clear()
 	gridmap.clear()
 
 	UGen.set_map_size(MAP_SIZE)
 	UGen.fill_map_with_solids(gridmap, MAP_SIZE)
 	
-	split(Rect2i(0, 0, MAP_SIZE, MAP_SIZE))
+	create_layout()
+	while corridors.size() < rect_rooms.size() - 1:
+		create_layout()
 	
 	for room in rect_rooms:
 		add_room(gridmap, [room])
@@ -36,6 +36,11 @@ func generate_dungeon_bsp(gridmap: GridMap):
 			link_l_corridor(corridor[0], corridor[1])
 	
 	UGen.add_room_walls(gridmap, MAP_SIZE)
+
+func create_layout():
+	rect_rooms.clear()
+	corridors.clear()
+	split(Rect2i(0, 0, MAP_SIZE, MAP_SIZE))
 
 func split(partition: Rect2i) -> Array[Rect2i]:
 	var longest := maxi(partition.size.x, partition.size.y)
