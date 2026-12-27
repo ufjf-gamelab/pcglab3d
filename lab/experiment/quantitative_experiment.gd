@@ -113,6 +113,7 @@ func _save_state() -> Dictionary:
 		"last": UGen.lastPortal,
 		"quantity": UGen.rooms_elements_quantity.duplicate(true),
 		"spawn": UGen.SPAWN,
+		"map_size": UGen.MAP_SIZE,
 		"heatmaps": UHeat.heatmaps.duplicate(true),
 		"visible": UHeat.visible_layers.duplicate(),
 		"shown": UHeat.heatmap_multimesh.visible,
@@ -126,6 +127,7 @@ func _restore_state(state: Dictionary):
 	UGen.lastPortal = state.last
 	UGen.rooms_elements_quantity = state.quantity
 	UGen.SPAWN = state.spawn
+	UGen.set_map_size(state.map_size)
 	UHeat.heatmaps = state.heatmaps
 	UHeat.visible_layers = state.visible
 	UHeat.heatmap_multimesh.visible = state.shown

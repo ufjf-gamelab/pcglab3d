@@ -88,8 +88,16 @@ func _ready():
 	builder.move_started.connect(_on_move_started)
 	builder.move_canceled.connect(_on_move_canceled)
 	action_menu.set_seed(edit_tools.dungeon_seed)
+	action_menu.generator_changed.connect(_on_generator_changed)
+	_on_generator_changed(action_menu.get_selected_generator())
 	dresser.entity_placed.connect(_on_entity_placed)
-	edit_tools.on_generate_dungeon_pressed()
+	edit_tools.on_generate_dungeon_pressed(action_menu.get_selected_generator(), action_menu.get_room_size(), action_menu.get_map_size())
+
+func _on_generator_changed(id: int):
+	var bsp := id == EditTools.Generator.BSP
+	action_menu.set_map_size_mode(bsp)
+	if not bsp:
+		action_menu.set_room_size(edit_tools.default_room_size(id))
 
 func _on_back_button_pressed():
 	get_tree().paused = false
@@ -105,18 +113,16 @@ func hide_selector():
 	builder.selector_container.visible = false
 
 func _on_portal_body_entered(body: Node3D, portal_pos: Vector3i):
-	if body.name == "Player":
+	if body.name == "Player" and not body.portal_cooldown:
 		var arrival = UGen.portal_links.get(portal_pos)
+		if arrival == null:
+			return
 		
-		for i in range(UGen.rooms_elements_pos.size()):
-			var room = UGen.rooms_elements_pos[i]
-			if (room.portal1_pos == arrival or 
-				room.portal2_pos == arrival):
-					_activate_room_portals(i)
-		
-		if !body.portal_cooldown and arrival:
-			body.teleport_to(arrival)
-			_show_room(_room_of(arrival))
+		var room := _room_of(arrival)
+		if room != -1:
+			_activate_room_portals(room)
+		body.teleport_to(arrival)
+		_show_room(room)
 
 func _on_entity_placed(entity: Node3D, cell: Vector3i):
 	if entity.is_in_group("Coins"):
@@ -184,7 +190,7 @@ func _run_action(action: StringName):
 		&"generate_dungeon":
 			edit_tools.dungeon_seed = action_menu.get_seed()
 			UGen.SPAWN = action_menu.get_spawn_mode() as UGen.Spawn
-			edit_tools.on_generate_dungeon_pressed(action_menu.get_selected_generator())
+			edit_tools.on_generate_dungeon_pressed(action_menu.get_selected_generator(), action_menu.get_room_size(), action_menu.get_map_size())
 			action_menu.set_seed(edit_tools.used_seed)
 			selected_room = mini(selected_room, UGen.rooms.size() - 1)
 			_show_room_info()
@@ -260,6 +266,7 @@ func _open_experiment_run(run_info: Dictionary):
 	action_menu.set_seed(run_info.seed)
 	action_menu.set_generator(run_info.generator)
 	action_menu.set_spawn_mode(run_info.spawn)
+	action_menu.set_room_size(Vector2i(run_info.size.min, run_info.size.max))
 	edit_tools.dungeon_seed = run_info.seed
 	UGen.SPAWN = run_info.spawn
 	edit_tools.on_generate_dungeon_pressed(run_info.generator, Vector2i(run_info.size.min, run_info.size.max))
@@ -321,17 +328,19 @@ func _show_room_info():
 		counts[item] = counts.get(item, 0) + 1
 
 	var entry = UGen.rooms_elements_pos[selected_room].portal1_pos
-	var exit = UGen.rooms_elements_pos[selected_room].portal2_pos
+	var exits = UGen.rooms_elements_pos[selected_room].exits_pos
+	var entries = exits if entry in exits else [entry]
 
 	var arrives_from := []
 	for from in UGen.portal_links:
-		if UGen.portal_links[from] == entry and _room_of(from) != selected_room:
+		if UGen.portal_links[from] in entries and _room_of(from) != selected_room:
 			arrives_from.append(_room_of(from) + 1)
 
 	var leads_to := []
-	var destination = UGen.portal_links.get(exit)
-	if destination != null:
-		leads_to.append(_room_of(destination) + 1)
+	for exit in exits:
+		var destination = UGen.portal_links.get(exit)
+		if destination != null:
+			leads_to.append(_room_of(destination) + 1)
 
 	action_menu.show_room_info(selected_room + 1, {
 		"tiles": UGen.rooms[selected_room].size(),
@@ -418,7 +427,7 @@ func _activate_room_portals(room_index: int):
 		# if portal.portal_cell == room.portal1_pos:
 			#portal.set_active(true)
 
-		if portal.portal_cell == room.portal2_pos:
+		if portal.portal_cell in room.exits_pos:
 			portal.set_active(true)
 			
 		else:

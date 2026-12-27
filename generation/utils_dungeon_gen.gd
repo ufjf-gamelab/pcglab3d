@@ -12,9 +12,10 @@ const BANNER_ID = 7
 
 const ATTEMPTS = 200 # Número de tentativas de geração de salas
 
-const MAP_SIZE = 40 * SCALE_FACTOR # Tamanho do mapa
-const ROOM_COUNT = 8 # Número de salas
-const BUILD_AREA = Rect2i(-30, -30, 100, 100)
+var MAP_SIZE = 40 * SCALE_FACTOR # Tamanho do mapa
+const ROOM_COUNT = 9 # Número de salas
+const BUILD_MARGIN = 30
+var BUILD_AREA = Rect2i(-BUILD_MARGIN, -BUILD_MARGIN, MAP_SIZE + 2 * BUILD_MARGIN, MAP_SIZE + 2 * BUILD_MARGIN)
 const ROOM_SIDES: Array[Vector3i] = [Vector3i.RIGHT, Vector3i.LEFT, Vector3i.FORWARD, Vector3i.BACK]
 
 # Fator de escala
@@ -104,6 +105,22 @@ func clear_elements_pos():
 		room["banner_pos"].clear()
 		room["npc_pos"].clear()
 
+func set_map_size(size: int):
+	MAP_SIZE = size
+	BUILD_AREA = Rect2i(-BUILD_MARGIN, -BUILD_MARGIN, size + 2 * BUILD_MARGIN, size + 2 * BUILD_MARGIN)
+
+func room_grid_side(room_count: int) -> int:
+	return ceili(sqrt(room_count))
+
+func setup_room_grid(room_count: int, max_room_size: int) -> int:
+	var cell_size := max_room_size + 2
+	set_map_size(room_grid_side(room_count) * cell_size)
+	return cell_size
+
+func room_cell_origin(index: int, room_count: int, cell_size: int) -> Vector2i:
+	var side := room_grid_side(room_count)
+	return Vector2i(index % side, int(index / float(side))) * cell_size
+
 # Preenche o espaço todo do mapa com paredes sólidas
 func fill_map_with_solids(grid: GridMap, size: int):
 	for x in range(size):
@@ -158,16 +175,23 @@ func spawn_dungeon_elements(gridmap: GridMap):
 	UGen.portal_links[UGen.firstPortal] = UGen.lastPortal
 
 # Posiciona elementos na sala
-func spawn_room_elements(gridmap: GridMap, available_spots: Array[Vector3i], room_index: int, spawn_player: bool = false):
+func spawn_room_elements(gridmap: GridMap, available_spots: Array[Vector3i], room_index: int, spawn_player: bool = false, linked_portals: Array[Vector3i] = [], with_banners: bool = true):
 	room_coins_heatmap = {}
 	room_banners_heatmap = {}
 	room_enemies_heatmap = {}
 	room_entry_portals_heatmap = {}
 	room_exit_portals_heatmap = {}
 	
-	var room_portals = _handle_room_portals_spawn(gridmap, available_spots)
-	if room_portals.size() == 0:
-		return
+	var room_portals: Array[Vector3i]
+	var exits: Array[Vector3i]
+	if linked_portals.is_empty():
+		room_portals = _handle_room_portals_spawn(gridmap, available_spots)
+		if room_portals.size() == 0:
+			return
+		exits = [room_portals[1]]
+	else:
+		room_portals = _place_linked_portals(gridmap, available_spots, linked_portals)
+		exits = linked_portals
 	# Captura o heatmap do portal de entrada recém criado
 	room_entry_portals_heatmap = UHeat.heatmaps[UHeat.ENTRY_PORTALS].back()
 	# Captura o heatmap do portal de saída recém criado
@@ -220,13 +244,19 @@ func spawn_room_elements(gridmap: GridMap, available_spots: Array[Vector3i], roo
 				UHeat.has_neighbor_below_zero(tile, heatmap))
 	)
 
-	var room_banners_pos = banners_recipe.execute(gridmap, room_elements_quantity[UHeat.BANNERS], available_spots)
+	var room_banners_pos = []
+	if with_banners:
+		room_banners_pos = banners_recipe.execute(gridmap, room_elements_quantity[UHeat.BANNERS], available_spots)
+	else:
+		room_elements_quantity[UHeat.BANNERS] = 0
+		UHeat.heatmaps[UHeat.BANNERS].append({})
 	room_banners_heatmap = UHeat.heatmaps[UHeat.BANNERS].back()
 	
 	# Salva posições dos elementos da sala
 	var elements_pos = {
 		"portal1_pos": room_portals[0],
 		"portal2_pos": room_portals[1],
+		"exits_pos": exits,
 		"coin_pos": room_coins_pos,
 		"npc_pos": room_enemies_pos,
 		"banner_pos": room_banners_pos
@@ -261,6 +291,9 @@ func move_portal(from: Vector3i, to: Vector3i):
 			room.portal1_pos = to
 		if room.portal2_pos == from:
 			room.portal2_pos = to
+		var exit_index: int = room.exits_pos.find(from)
+		if exit_index != -1:
+			room.exits_pos[exit_index] = to
 
 func unlink_portal(cell: Vector3i):
 	portal_links.erase(cell)
@@ -270,6 +303,21 @@ func unlink_portal(cell: Vector3i):
 
 func is_portal_linked(cell: Vector3i) -> bool:
 	return portal_links.has(cell) or cell in portal_links.values()
+
+func _place_linked_portals(gridmap: GridMap, available_spots: Array[Vector3i], portals: Array[Vector3i]) -> Array[Vector3i]:
+	var entry := portals[0]
+	var exit := portals[0]
+	for a in portals:
+		gridmap.set_cell_item(a, UGen.PORTAL_ID)
+		available_spots.erase(a)
+		for b in portals:
+			if a.distance_squared_to(b) > entry.distance_squared_to(exit):
+				entry = a
+				exit = b
+	
+	UHeat.heatmaps[UHeat.ENTRY_PORTALS].append(UHeat.create_heatmap_bfs(gridmap, entry, UHeat.ENTRY_PORTALS))
+	UHeat.heatmaps[UHeat.EXIT_PORTALS].append(UHeat.exit_portals_heatmap(gridmap, entry, portals))
+	return [entry, exit]
 
 # Posiciona portais em uma sala
 func _handle_room_portals_spawn(gridmap: GridMap, available_spots: Array[Vector3i]) -> Array[Vector3i]:

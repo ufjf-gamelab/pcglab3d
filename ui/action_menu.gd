@@ -4,6 +4,7 @@ class_name ActionMenu
 signal action_pressed(action: StringName)
 signal tool_pressed(tool: int)
 signal structure_pressed(index: int)
+signal generator_changed(id: int)
 
 @export var palette_raise := 280.0
 
@@ -29,6 +30,14 @@ func _ready():
 
 	set_tool(0)
 
+	%GeneratorSelect.item_selected.connect(func(index): generator_changed.emit(%GeneratorSelect.get_item_id(index)))
+	%RoomMin.value_changed.connect(func(value): %RoomMax.value = maxf(%RoomMax.value, value))
+	%RoomMax.value_changed.connect(func(value): %RoomMin.value = minf(%RoomMin.value, value))
+
+func _unhandled_input(event):
+	if event is InputEventMouseButton and event.pressed:
+		get_viewport().gui_release_focus()
+
 func get_selected_generator() -> int:
 	return %GeneratorSelect.get_selected_id()
 
@@ -46,6 +55,22 @@ func set_generator(id: int):
 
 func set_spawn_mode(id: int):
 	%SpawnSelect.select(%SpawnSelect.get_item_index(id))
+
+func get_room_size() -> Vector2i:
+	return Vector2i(int(%RoomMin.value), int(%RoomMax.value))
+
+func get_map_size() -> int:
+	return int(%MapSize.value)
+
+func set_map_size_mode(enabled: bool):
+	for node in [$Root/TopBar/Margin/HBox/RoomSizeLabel, %RoomMin, $Root/TopBar/Margin/HBox/RoomSizeTo, %RoomMax]:
+		node.visible = not enabled
+	for node in [$Root/TopBar/Margin/HBox/MapSizeLabel, %MapSize]:
+		node.visible = enabled
+
+func set_room_size(size: Vector2i):
+	%RoomMax.value = size.y
+	%RoomMin.value = size.x
 
 func set_experiment_open(open: bool):
 	find_button_with("action", &"show_editor").button_pressed = not open
