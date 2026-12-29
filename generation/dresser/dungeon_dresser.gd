@@ -144,6 +144,23 @@ func set_entity_visible(cell: Vector3i, value: bool):
 	if is_instance_valid(entity):
 		entity.visible = value
 
+func show_only(visible_cells: Dictionary, visible_entities: Dictionary):
+	for cell in cell_pieces:
+		if is_instance_valid(cell_pieces[cell]):
+			cell_pieces[cell].visible = visible_cells.has(cell) or touches_walkable(cell, visible_cells)
+	for vertex in vertex_pieces:
+		if is_instance_valid(vertex_pieces[vertex]):
+			vertex_pieces[vertex].visible = visible_cells.has(first_walkable(vertex, visible_cells))
+	for cell in entity_at:
+		if is_instance_valid(entity_at[cell]):
+			entity_at[cell].visible = visible_entities.has(cell)
+
+func show_all():
+	for pieces in [cell_pieces, vertex_pieces, entity_at]:
+		for piece in pieces.values():
+			if is_instance_valid(piece):
+				piece.visible = true
+
 func set_entities_active(active: bool):
 	for entity in entities:
 		if not is_instance_valid(entity):

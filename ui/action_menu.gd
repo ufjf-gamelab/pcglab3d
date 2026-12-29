@@ -4,14 +4,14 @@ class_name ActionMenu
 signal action_pressed(action: StringName)
 signal tool_pressed(tool: int)
 signal structure_pressed(index: int)
-signal generator_changed(id: int)
+signal path_type_changed(type: int)
 
-@export var palette_raise := 280.0
+enum Tab { GENERATION, ANALYSIS }
 
-var palette_offsets: Vector2
+@onready var generator_panel: GeneratorPanel = %GeneratorPanel
+@onready var step_player: StepPlayer = %StepPlayer
 
 func _ready():
-	palette_offsets = Vector2($Root/Palette.offset_top, $Root/Palette.offset_bottom)
 	# Isso daqui serve pra impedir que o usuário construe atrás da UI
 	for panel in $Root.get_children():
 		panel.add_to_group("blocking_ui")
@@ -30,59 +30,36 @@ func _ready():
 
 	set_tool(0)
 
-	%GeneratorSelect.item_selected.connect(func(index): generator_changed.emit(%GeneratorSelect.get_item_id(index)))
-	%RoomMin.value_changed.connect(func(value): %RoomMax.value = maxf(%RoomMax.value, value))
-	%RoomMax.value_changed.connect(func(value): %RoomMin.value = minf(%RoomMin.value, value))
+	generator_panel.generate_requested.connect(func(): action_pressed.emit(&"generate_dungeon"))
+	for tab in Tab.values():
+		%PanelTabs.get_child(tab).pressed.connect(show_tab.bind(tab))
+	%PathSelect.item_selected.connect(func(index): path_type_changed.emit(%PathSelect.get_item_id(index)))
 
 func _unhandled_input(event):
 	if event is InputEventMouseButton and event.pressed:
 		get_viewport().gui_release_focus()
 
-func get_selected_generator() -> int:
-	return %GeneratorSelect.get_selected_id()
+func set_path_type(type: int):
+	%PathSelect.select(%PathSelect.get_item_index(type))
 
-func get_spawn_mode() -> int:
-	return %SpawnSelect.get_selected_id()
-
-func get_seed() -> int:
-	return int(%Seed.text)
-
-func set_seed(value: int):
-	%Seed.text = str(value)
-
-func set_generator(id: int):
-	%GeneratorSelect.select(%GeneratorSelect.get_item_index(id))
-
-func set_spawn_mode(id: int):
-	%SpawnSelect.select(%SpawnSelect.get_item_index(id))
-
-func get_room_size() -> Vector2i:
-	return Vector2i(int(%RoomMin.value), int(%RoomMax.value))
-
-func get_map_size() -> int:
-	return int(%MapSize.value)
-
-func set_map_size_mode(enabled: bool):
-	for node in [$Root/TopBar/Margin/HBox/RoomSizeLabel, %RoomMin, $Root/TopBar/Margin/HBox/RoomSizeTo, %RoomMax]:
-		node.visible = not enabled
-	for node in [$Root/TopBar/Margin/HBox/MapSizeLabel, %MapSize]:
-		node.visible = enabled
-
-func set_room_size(size: Vector2i):
-	%RoomMax.value = size.y
-	%RoomMin.value = size.x
+func show_tab(tab: Tab):
+	%PanelTabs.get_child(tab).button_pressed = true
+	generator_panel.visible = tab == Tab.GENERATION
+	%Analysis.visible = tab == Tab.ANALYSIS
 
 func set_experiment_open(open: bool):
-	find_button_with("action", &"show_editor").button_pressed = not open
 	find_button_with("action", &"toggle_experiment").button_pressed = open
 
+func set_map_ready(map_ready: bool):
+	%HeatmapDetails.visible = map_ready and not UHeat.visible_layers.is_empty()
+
 func set_modes_locked(locked: bool):
-	find_button_with("action", &"show_editor").disabled = locked
-	$Root/TopBar/Margin/HBox/Modes/HBox/Play.disabled = locked
+	%Play.disabled = locked
 	find_button_with("action", &"toggle_experiment").disabled = locked
 
 func set_tool(tool: int):
 	press_button_with("tool", tool)
+	%Structures.visible = tool == Builder.Tool.BUILD
 
 func set_structure(index: int):
 	press_button_with("structure", index)
@@ -130,17 +107,11 @@ func show_layer_details(layers: Array):
 
 	%HeatmapDetails.visible = true
 
-func set_palette_visible(value: bool):
-	$Root/Palette.visible = value
-
-func set_palette_raised(raised: bool):
-	var shift := palette_raise if raised else 0.0
-	$Root/Palette.offset_top = palette_offsets.x - shift
-	$Root/Palette.offset_bottom = palette_offsets.y - shift
-
 func set_cell(cell: Vector3i, room: int):
 	%Cell.text = "(%d, %d)" % [cell.x, cell.z]
-	%Room.text = "fora das salas" if room == -1 else str(room + 1)
+	%RoomLabel.visible = room != -1
+	%Room.visible = room != -1
+	%Room.text = str(room + 1)
 
 func show_room_info(number: int, info: Dictionary):
 	%RoomInfo.visible = true

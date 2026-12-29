@@ -29,6 +29,7 @@ func generate_dungeon_ca(gridmap: GridMap, room_count: int = UGen.ROOM_COUNT):
 	# Limpa as salas existentes e seus elementos
 	UGen.rooms.clear()
 	UGen.rooms_elements_pos.clear()
+	UGen.steps.clear()
 	
 	# Limpa todo o GridMap
 	gridmap.clear()
@@ -69,6 +70,7 @@ func generate_dungeon_ca(gridmap: GridMap, room_count: int = UGen.ROOM_COUNT):
 		var room = create_room(gridmap, room_tiles, offset_x, offset_y)
 		
 		UGen.rooms.append(room)
+		UGen.add_step(UGen.Step.ROOM, room)
 
 		index += 1
 		attempts = 0

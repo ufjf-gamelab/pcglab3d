@@ -1,5 +1,8 @@
 [gd_resource type="Theme" format=3 uid="uid://ht66eayqyt1a"]
 
+[ext_resource type="Texture2D" uid="uid://bx6m5583dsii5" path="res://assets/sprites/ui/checkbox_on.svg" id="1_d8drd"]
+[ext_resource type="Texture2D" uid="uid://dqy5glv867ps6" path="res://assets/sprites/ui/toggle_on.svg" id="2_kf25t"]
+
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_accentoff"]
 content_margin_left = 10.0
 content_margin_top = 5.0
@@ -266,6 +269,28 @@ corner_radius_bottom_left = 6
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_1wirj"]
 bg_color = Color(0.14901961, 0.16470589, 0.2, 1)
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_1l2y3"]
+content_margin_left = 10.0
+content_margin_top = 5.0
+content_margin_right = 10.0
+content_margin_bottom = 5.0
+bg_color = Color(0.21176471, 0.5803922, 0.37254903, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_mcok8"]
+content_margin_left = 10.0
+content_margin_top = 5.0
+content_margin_right = 10.0
+content_margin_bottom = 5.0
+bg_color = Color(0.17254902, 0.47843137, 0.30588236, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_i0gxi"]
 content_margin_left = 10.0
 content_margin_top = 5.0
@@ -399,6 +424,15 @@ content_margin_top = 4.0
 content_margin_right = 12.0
 content_margin_bottom = 4.0
 bg_color = Color(0.11372549, 0.1254902, 0.15686275, 1)
+border_width_top = 1
+border_color = Color(0.23137255, 0.25490198, 0.3019608, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_steps"]
+content_margin_left = 12.0
+content_margin_top = 8.0
+content_margin_right = 12.0
+content_margin_bottom = 8.0
+bg_color = Color(0.14901961, 0.16470589, 0.2, 1)
 border_width_top = 1
 border_color = Color(0.23137255, 0.25490198, 0.3019608, 1)
 
@@ -539,7 +573,15 @@ PaletteButton/styles/hover = SubResource("StyleBoxFlat_1ay29")
 PaletteButton/styles/hover_pressed = SubResource("StyleBoxFlat_ldk1y")
 PaletteButton/styles/normal = SubResource("StyleBoxFlat_l8lgg")
 PaletteButton/styles/pressed = SubResource("StyleBoxFlat_ldk1y")
+PanelCheckBox/base_type = &"CheckBox"
+PanelCheckBox/icons/checked = ExtResource("1_d8drd")
+PanelCheckButton/base_type = &"CheckButton"
+PanelCheckButton/icons/checked = ExtResource("2_kf25t")
 PanelContainer/styles/panel = SubResource("StyleBoxFlat_1wirj")
+PlayButton/base_type = &"Button"
+PlayButton/styles/hover = SubResource("StyleBoxFlat_1l2y3")
+PlayButton/styles/normal = SubResource("StyleBoxFlat_mcok8")
+PlayButton/styles/pressed = SubResource("StyleBoxFlat_1l2y3")
 PrimaryButton/base_type = &"Button"
 PrimaryButton/colors/font_color = Color(0.11372549, 0.1254902, 0.15686275, 1)
 PrimaryButton/colors/font_focus_color = Color(0.11372549, 0.1254902, 0.15686275, 1)
@@ -571,6 +613,8 @@ SidePanel/base_type = &"PanelContainer"
 SidePanel/styles/panel = SubResource("StyleBoxFlat_3ural")
 StatusPanel/base_type = &"PanelContainer"
 StatusPanel/styles/panel = SubResource("StyleBoxFlat_t9c0w")
+StepPanel/base_type = &"PanelContainer"
+StepPanel/styles/panel = SubResource("StyleBoxFlat_steps")
 ToolButton/base_type = &"Button"
 ToolButton/styles/hover = SubResource("StyleBoxFlat_d69x0")
 ToolButton/styles/hover_pressed = SubResource("StyleBoxFlat_724mr")

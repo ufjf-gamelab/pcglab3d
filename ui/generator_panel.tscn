@@ -1,0 +1,199 @@
+[gd_scene format=3 uid="uid://dddg8t6xj3iho"]
+
+[ext_resource type="Script" uid="uid://d3psn223w5f7y" path="res://ui/generator_panel.gd" id="1_u7kjb"]
+[ext_resource type="Resource" uid="uid://dhjm4rh646nug" path="res://generation/infos/geometric.tres" id="2_q3ags"]
+[ext_resource type="Resource" uid="uid://8jinvqwoxrf3" path="res://generation/infos/cellular.tres" id="3_x1eso"]
+[ext_resource type="Resource" uid="uid://bnfpgwsxent6l" path="res://generation/infos/bsp_1.tres" id="4_rgugm"]
+[ext_resource type="Resource" uid="uid://wmt13qi4yr78" path="res://generation/infos/bsp_2.tres" id="5_ustkk"]
+[ext_resource type="Resource" uid="uid://b7s7qrfntk3bf" path="res://generation/infos/bsp_3.tres" id="8_5r3g0"]
+[ext_resource type="Resource" uid="uid://dklx1quvnl4yd" path="res://generation/infos/bsp_4.tres" id="9_2tn0r"]
+[ext_resource type="Script" uid="uid://dltjwjifm25bt" path="res://generation/generator_info.gd" id="6_dg6ty"]
+[ext_resource type="Texture2D" uid="uid://1d25wqgj01kb" path="res://assets/sprites/ui/dice.svg" id="7_cgbgx"]
+
+[sub_resource type="ButtonGroup" id="ButtonGroup_d07ub"]
+
+[node name="GeneratorPanel" type="VBoxContainer" unique_id=1397442050]
+offset_right = 256.0
+offset_bottom = 640.0
+theme_override_constants/separation = 10
+script = ExtResource("1_u7kjb")
+generators = Array[ExtResource("6_dg6ty")]([ExtResource("2_q3ags"), ExtResource("3_x1eso"), ExtResource("4_rgugm"), ExtResource("5_ustkk"), ExtResource("8_5r3g0"), ExtResource("9_2tn0r")])
+
+[node name="GeneratorsPage" type="VBoxContainer" parent="." unique_id=126095330]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Search" type="LineEdit" parent="GeneratorsPage" unique_id=1486931278]
+unique_name_in_owner = true
+layout_mode = 2
+placeholder_text = "Buscar gerador"
+
+[node name="Scroll" type="ScrollContainer" parent="GeneratorsPage" unique_id=88364218]
+custom_minimum_size = Vector2(0, 276)
+layout_mode = 2
+horizontal_scroll_mode = 0
+
+[node name="Generators" type="GridContainer" parent="GeneratorsPage/Scroll" unique_id=799496589]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/h_separation = 8
+theme_override_constants/v_separation = 8
+columns = 2
+
+[node name="Sep" type="HSeparator" parent="." unique_id=1849865704]
+layout_mode = 2
+
+[node name="SettingsPage" type="VBoxContainer" parent="." unique_id=1366705222]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 8
+
+[node name="PresetsLabel" type="Label" parent="SettingsPage" unique_id=1680002668]
+layout_mode = 2
+theme_type_variation = &"SectionLabel"
+text = "Presets"
+uppercase = true
+
+[node name="PresetsPanel" type="PanelContainer" parent="SettingsPage" unique_id=417653112]
+layout_mode = 2
+theme_type_variation = &"SegmentPanel"
+
+[node name="Presets" type="HBoxContainer" parent="SettingsPage/PresetsPanel" unique_id=210579658]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 2
+
+[node name="Small" type="Button" parent="SettingsPage/PresetsPanel/Presets" unique_id=197631368]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"SegmentButton"
+toggle_mode = true
+text = "Pequeno"
+
+[node name="Medium" type="Button" parent="SettingsPage/PresetsPanel/Presets" unique_id=589706057]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"SegmentButton"
+toggle_mode = true
+text = "Padrão"
+
+[node name="Large" type="Button" parent="SettingsPage/PresetsPanel/Presets" unique_id=1224904155]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"SegmentButton"
+toggle_mode = true
+text = "Grande"
+
+[node name="Sep2" type="HSeparator" parent="SettingsPage" unique_id=201311988]
+layout_mode = 2
+
+[node name="SettingsLabel" type="Label" parent="SettingsPage" unique_id=109429704]
+layout_mode = 2
+theme_type_variation = &"SectionLabel"
+text = "Parâmetros"
+uppercase = true
+
+[node name="RoomSize" type="HBoxContainer" parent="SettingsPage" unique_id=1813942216]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Label" type="Label" parent="SettingsPage/RoomSize" unique_id=215925062]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"MutedLabel"
+text = "Salas"
+
+[node name="RoomMin" type="SpinBox" parent="SettingsPage/RoomSize" unique_id=18947026]
+unique_name_in_owner = true
+layout_mode = 2
+min_value = 3.0
+max_value = 40.0
+value = 8.0
+
+[node name="To" type="Label" parent="SettingsPage/RoomSize" unique_id=1932943208]
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+text = "a"
+
+[node name="RoomMax" type="SpinBox" parent="SettingsPage/RoomSize" unique_id=1531568806]
+unique_name_in_owner = true
+layout_mode = 2
+min_value = 3.0
+max_value = 40.0
+value = 10.0
+
+[node name="MapSizeRow" type="HBoxContainer" parent="SettingsPage" unique_id=1084956750]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+
+[node name="Label" type="Label" parent="SettingsPage/MapSizeRow" unique_id=697479262]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"MutedLabel"
+text = "Lado do mapa"
+
+[node name="MapSize" type="SpinBox" parent="SettingsPage/MapSizeRow" unique_id=1723185316]
+unique_name_in_owner = true
+layout_mode = 2
+min_value = 24.0
+max_value = 200.0
+value = 48.0
+
+[node name="SpawnLabel" type="Label" parent="SettingsPage" unique_id=1157532862]
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+text = "Spawn dos objetos"
+
+[node name="Spawn" type="PanelContainer" parent="SettingsPage" unique_id=979058905]
+layout_mode = 2
+theme_type_variation = &"SegmentPanel"
+
+[node name="HBox" type="HBoxContainer" parent="SettingsPage/Spawn" unique_id=68655826]
+layout_mode = 2
+theme_override_constants/separation = 2
+
+[node name="RandomSpawn" type="Button" parent="SettingsPage/Spawn/HBox" unique_id=1362418258]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"SegmentButton"
+toggle_mode = true
+button_pressed = true
+button_group = SubResource("ButtonGroup_d07ub")
+text = "Aleatório"
+
+[node name="SmartSpawn" type="Button" parent="SettingsPage/Spawn/HBox" unique_id=1582931215]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"SegmentButton"
+toggle_mode = true
+button_group = SubResource("ButtonGroup_d07ub")
+text = "Inteligente"
+
+[node name="SeedRow" type="HBoxContainer" parent="." unique_id=33346281]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Label" type="Label" parent="SeedRow" unique_id=935970675]
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+text = "Seed"
+
+[node name="Seed" type="LineEdit" parent="SeedRow" unique_id=633001816]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+placeholder_text = "seed aleatória"
+
+[node name="RandomSeed" type="Button" parent="SeedRow" unique_id=492739299]
+layout_mode = 2
+icon = ExtResource("7_cgbgx")
+metadata/action = &"random_seed"
+
+[node name="ApplyTimer" type="Timer" parent="." unique_id=573783324]
+unique_name_in_owner = true
+wait_time = 0.15
+one_shot = true

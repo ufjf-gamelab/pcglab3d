@@ -6,7 +6,7 @@ const GENERATOR = preload("res://generation/generators/dungeon_generator.gd")
 const BSP_GENERATOR = preload("res://generation/generators/bsp_dungeon_generator.gd")
 const PATHFINDER = preload("res://lab/pathfinding/pathfinding.gd")
 
-enum Generator { GEOMETRIC, CELLULAR, BSP }
+enum Generator { GEOMETRIC, CELLULAR, BSP_1, BSP_2, BSP_3, BSP_4 }
 
 const LAYER_ACTIONS := {
 	&"show_enemies_heatmaps": UHeat.ENEMIES,
@@ -86,12 +86,6 @@ func _handle_seed():
 		
 	seed(used_seed)
 
-func default_room_size(type: int) -> Vector2i:
-	var generator = CA_GENERATOR.new() if type == Generator.CELLULAR else GENERATOR.new()
-	var size := Vector2i(generator.ROOM_MIN_WIDTH, generator.ROOM_MAX_WIDTH)
-	generator.free()
-	return size
-
 func on_generate_dungeon_pressed(type := Generator.GEOMETRIC, room_size := Vector2i.ZERO, map_size := 0):
 	_handle_seed()
 	var layers := UHeat.visible_layers.duplicate()
@@ -104,8 +98,9 @@ func on_generate_dungeon_pressed(type := Generator.GEOMETRIC, room_size := Vecto
 				ca_generator.set_room_size(room_size.x, room_size.y)
 			ca_generator.generate_dungeon_ca(gridmap)
 			ca_generator.spawn_dungeon_elements(gridmap)
-		Generator.BSP:
+		Generator.BSP_1, Generator.BSP_2, Generator.BSP_3, Generator.BSP_4:
 			var bsp_generator = BSP_GENERATOR.new()
+			bsp_generator.allow_l_corridors = type in [Generator.BSP_2, Generator.BSP_4]
 			if map_size > 0:
 				bsp_generator.MAP_SIZE = map_size
 			bsp_generator.generate_dungeon_bsp(gridmap)
@@ -117,7 +112,7 @@ func on_generate_dungeon_pressed(type := Generator.GEOMETRIC, room_size := Vecto
 			generator.generate_dungeon(gridmap)
 			generator.spawn_dungeon_elements(gridmap)
 	rebuild_navigation_mesh()
-	if chart_plotter.visible:
+	if chart_plotter.visible or not layers.is_empty():
 		recalculate_heatmaps(layers)
 
 func rebuild_navigation_mesh():

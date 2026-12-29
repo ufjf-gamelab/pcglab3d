@@ -9,9 +9,11 @@ const MAX_PARTITION := 30
 const STOP_CHANCE := 0.3
 
 var MAP_SIZE = 48
+var allow_l_corridors := true
 
 var rect_rooms: Array[Rect2i] = []
 var corridors := []
+var rooms_and_corridors := []
 
 func generate_dungeon_bsp(gridmap: GridMap):
 	UGen.portal_links = {}
@@ -26,10 +28,9 @@ func generate_dungeon_bsp(gridmap: GridMap):
 	while corridors.size() < rect_rooms.size() - 1:
 		create_layout()
 	
-	for room in rect_rooms:
-		add_room(gridmap, [room])
+	for rects in rooms_and_corridors:
+		add_room(gridmap, rects)
 	for corridor in corridors:
-		add_room(gridmap, corridor)
 		if corridor.size() == 1:
 			link_corridor(corridor[0])
 		else:
@@ -40,6 +41,8 @@ func generate_dungeon_bsp(gridmap: GridMap):
 func create_layout():
 	rect_rooms.clear()
 	corridors.clear()
+	rooms_and_corridors.clear()
+	UGen.steps.clear()
 	split(Rect2i(0, 0, MAP_SIZE, MAP_SIZE))
 
 func split(partition: Rect2i) -> Array[Rect2i]:
@@ -76,6 +79,14 @@ func split(partition: Rect2i) -> Array[Rect2i]:
 		second.position.y += cut
 		second.size.y -= cut
 
+	var cut_start := Vector3i(second.position.x, 0, second.position.y)
+	var cut_end := cut_start
+	if vertical:
+		cut_end.z = second.end.y
+	else:
+		cut_end.x = second.end.x
+	UGen.add_step(UGen.Step.CUT, [cut_start, cut_end])
+
 	var first_rooms := split(first)
 	var second_rooms := split(second)
 	create_corridor(first_rooms, second_rooms, vertical)
@@ -98,6 +109,8 @@ func create_room(partition: Rect2i) -> Rect2i:
 
 	var room := Rect2i(x, y, width, length)
 	rect_rooms.append(room)
+	rooms_and_corridors.append([room])
+	UGen.add_step(UGen.Step.ROOM, UGen.rects_to_cells([room]))
 	return room
 
 func create_corridor(first_rooms: Array[Rect2i], second_rooms: Array[Rect2i], vertical: bool):
@@ -111,8 +124,8 @@ func create_corridor(first_rooms: Array[Rect2i], second_rooms: Array[Rect2i], ve
 				shortest = corridor
 	
 	if shortest.has_area():
-		corridors.append([shortest])
-	else:
+		add_corridor([shortest])
+	elif allow_l_corridors:
 		create_l_corridor(first_rooms, second_rooms)
 
 func create_l_corridor(first_rooms: Array[Rect2i], second_rooms: Array[Rect2i]):
@@ -129,7 +142,12 @@ func create_l_corridor(first_rooms: Array[Rect2i], second_rooms: Array[Rect2i]):
 					shortest_area = area
 	
 	if not shortest.is_empty():
-		corridors.append(shortest)
+		add_corridor(shortest)
+
+func add_corridor(corridor: Array):
+	corridors.append(corridor)
+	rooms_and_corridors.append(corridor)
+	UGen.add_step(UGen.Step.CORRIDOR, UGen.rects_to_cells(corridor))
 
 func corridor_between(a: Rect2i, b: Rect2i, vertical: bool) -> Rect2i:
 	var half := int(CORRIDOR_WIDTH / 2.0)
@@ -235,5 +253,5 @@ func spawn_dungeon_elements(gridmap: GridMap):
 	for index in UGen.rooms.size():
 		var room: Array[Vector3i] = UGen.rooms[index].duplicate()
 		var portals: Array[Vector3i] = room.filter(func(cell): return UGen.portal_links.has(cell))
-		var is_corridor := index >= rect_rooms.size()
+		var is_corridor: bool = rooms_and_corridors[index] in corridors
 		UGen.spawn_room_elements(gridmap, room, index, index == 0, portals, not is_corridor)

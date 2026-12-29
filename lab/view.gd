@@ -15,7 +15,7 @@ var active := true
 @export var max_zoom := 200.0
 @export var zoom_step := 10.0
 @export var move_speed := 40.0
-@export var screen_offset := 110.0
+@export var screen_offset := Vector2(110, 56)
 
 # Bloqueia só o controle do jogador
 var input_locked := false
@@ -31,6 +31,28 @@ func _ready():
 	rotation_degrees = home_rotation
 	camera.position = Vector3(0, 0, zoom)
 
+func fit_map():
+	var old_home_position := home_position
+	var old_home_zoom := home_zoom
+	var map_center: float = UGen.MAP_SIZE / 2.0
+	home_position = Vector3(map_center, 0, map_center)
+	home_zoom = minf(UGen.MAP_SIZE * 3.0, max_zoom)
+	camera_position *= home_position.x / old_home_position.x
+	zoom = clampf(zoom * home_zoom / old_home_zoom, min_zoom, max_zoom)
+	position = camera_position
+	camera.position = Vector3(0, 0, zoom)
+	apply_screen_offset()
+
+func apply_screen_offset():
+	var screen_height := get_viewport().get_visible_rect().size.y
+	var visible_meters: float = camera.position.z * tan(deg_to_rad(camera.fov / 2)) * 2
+	var meters_per_pixel := visible_meters / screen_height
+	camera.h_offset = screen_offset.x * meters_per_pixel
+	camera.v_offset = -screen_offset.y * meters_per_pixel
+
+func change_zoom(amount: float):
+	zoom = clampf(zoom + amount, min_zoom, max_zoom)
+
 # Leva a câmera de volta à visão inicial, interpolando
 func go_home():
 	camera_position = home_position
@@ -44,13 +66,13 @@ func _process(delta):
 	
 	# Set position and rotation to targets
 	
-	position = position.lerp(camera_position, delta * 8)
-	rotation_degrees = rotation_degrees.lerp(camera_rotation, delta * 6)
+	position = position.lerp(camera_position, minf(delta * 8, 1.0))
+	rotation_degrees = rotation_degrees.lerp(camera_rotation, minf(delta * 6, 1.0))
 	
 	# Smoothly update zoom
 	
-	camera.position = camera.position.lerp(Vector3(0, 0, zoom), delta * 8)
-	camera.h_offset = camera.position.z * tan(deg_to_rad(camera.fov / 2)) * screen_offset * 2 / get_viewport().get_visible_rect().size.y
+	camera.position = camera.position.lerp(Vector3(0, 0, zoom), minf(delta * 8, 1.0))
+	apply_screen_offset()
 	
 	handle_input(delta)
 
@@ -78,16 +100,23 @@ func handle_input(delta):
 	
 	# Zoom in/out
 	
-	if Input.is_action_just_released("zoom_in") and not Input.is_key_pressed(KEY_SHIFT):
-		zoom = max(min_zoom, zoom - zoom_step)
-		
-	if Input.is_action_just_released("zoom_out") and not Input.is_key_pressed(KEY_SHIFT):
-		zoom = min(max_zoom, zoom + zoom_step)
+	var can_zoom := not Input.is_key_pressed(KEY_SHIFT) and not mouse_over_ui()
+	if can_zoom and Input.is_action_just_released("zoom_in"):
+		change_zoom(-zoom_step)
+	if can_zoom and Input.is_action_just_released("zoom_out"):
+		change_zoom(zoom_step)
 	
 	# Back to center
 	
 	if Input.is_action_pressed("camera_center") and not typing:
 		go_home()
+
+func mouse_over_ui() -> bool:
+	var mouse := get_viewport().get_mouse_position()
+	for control: Control in get_tree().get_nodes_in_group("blocking_ui"):
+		if control.is_visible_in_tree() and control.get_global_rect().has_point(mouse):
+			return true
+	return false
 
 func _input(event):
 	
