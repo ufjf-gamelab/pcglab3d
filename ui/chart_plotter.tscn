@@ -73,7 +73,6 @@ text = "Baixar CSV"
 [node name="Close" type="Button" parent="VBox/Header" unique_id=428709692]
 unique_name_in_owner = true
 layout_mode = 2
-tooltip_text = "Fechar"
 icon = ExtResource("4_close")
 flat = true
 

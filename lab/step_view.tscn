@@ -1,0 +1,15 @@
+[gd_scene format=3 uid="uid://dir834m1smokj"]
+
+[ext_resource type="Script" uid="uid://fp7hcb5ubns1" path="res://lab/step_view.gd" id="1_navud"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_agl7u"]
+transparency = 1
+cull_mode = 2
+shading_mode = 0
+vertex_color_use_as_albedo = true
+vertex_color_is_srgb = true
+
+[node name="StepView" type="MeshInstance3D" unique_id=542252063]
+material_override = SubResource("StandardMaterial3D_agl7u")
+cast_shadow = 0
+script = ExtResource("1_navud")

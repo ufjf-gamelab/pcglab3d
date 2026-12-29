@@ -7,6 +7,7 @@ signal cell_changed(cell: Vector3i)
 signal cell_selected(cell: Vector3i)
 signal move_started(cell: Vector3i)
 signal move_canceled(cell: Vector3i)
+signal edit_requested
 
 enum Tool { SELECT, BUILD, ERASE, LINK, MOVE }
 
@@ -16,6 +17,7 @@ var map:DataMap
 
 var index:int = 0 # Index of structure being built
 var tool := Tool.SELECT
+var editing := true
 var moving_from = null
 
 @export var selector:Node3D # The 'cursor'
@@ -46,7 +48,8 @@ func _ready():
 func _process(delta):
 	
 	# Controls
-	action_rotate() # Rotates selection 90 degrees
+	if editing:
+		action_rotate() # Rotates selection 90 degrees
 	
 	# Map position based on mouse
 	var world_position = plane.intersects_ray(
@@ -59,6 +62,10 @@ func _process(delta):
 	selector.position = lerp(selector.position, gridmap_position, min(delta * 40, 1.0))
 	
 	cell_hovered.emit(Vector3i(gridmap_position))
+	if not editing:
+		if tool != Tool.SELECT and Input.is_action_just_pressed("build") and not _mouse_over_ui():
+			edit_requested.emit()
+		return
 	if not UGen.BUILD_AREA.has_point(Vector2i(gridmap_position.x, gridmap_position.z)):
 		return
 	match tool:
@@ -178,6 +185,8 @@ func action_rotate():
 
 # Toggle between structures to build
 func _unhandled_input(event):
+	if not editing:
+		return
 	if event.is_action_pressed("structure_next"):
 		select_structure(next_buildable(1))
 	

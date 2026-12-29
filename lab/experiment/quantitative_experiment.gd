@@ -108,6 +108,7 @@ func _save_state() -> Dictionary:
 	return {
 		"rooms": UGen.rooms.duplicate(true),
 		"elements": UGen.rooms_elements_pos.duplicate(true),
+		"steps": UGen.steps.duplicate(true),
 		"links": UGen.portal_links.duplicate(true),
 		"first": UGen.firstPortal,
 		"last": UGen.lastPortal,
@@ -122,6 +123,7 @@ func _save_state() -> Dictionary:
 func _restore_state(state: Dictionary):
 	UGen.rooms = state.rooms
 	UGen.rooms_elements_pos = state.elements
+	UGen.steps = state.steps
 	UGen.portal_links = state.links
 	UGen.firstPortal = state.first
 	UGen.lastPortal = state.last

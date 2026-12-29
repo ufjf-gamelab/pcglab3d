@@ -1,0 +1,39 @@
+[gd_scene format=3 uid="uid://dv8n20qv6ich8"]
+
+[ext_resource type="Script" uid="uid://bqyuo46parimv" path="res://ui/generator_card.gd" id="1_c1see"]
+
+[node name="GeneratorCard" type="Button" unique_id=487964622]
+custom_minimum_size = Vector2(0, 104)
+size_flags_horizontal = 3
+theme_type_variation = &"PaletteButton"
+toggle_mode = true
+script = ExtResource("1_c1see")
+
+[node name="VBox" type="VBoxContainer" parent="." unique_id=2077547861]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 4.0
+offset_top = 6.0
+offset_right = -4.0
+offset_bottom = -6.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 4
+
+[node name="Thumbnail" type="TextureRect" parent="VBox" unique_id=713113621]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Title" type="Label" parent="VBox" unique_id=671095952]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+horizontal_alignment = 1
+text_overrun_behavior = 3

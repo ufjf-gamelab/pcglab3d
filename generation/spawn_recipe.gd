@@ -75,6 +75,7 @@ func _execute_fixed_quantity(gridmap: GridMap, quantity: int, available_spots: A
 		_place_element(gridmap, pos, placed_positions, placed_heats)
 
 	_finalize_heatmap(placed_heats)
+	UGen.add_step(UGen.Step.OBJECTS, placed_positions)
 
 	return placed_positions
 
@@ -98,6 +99,7 @@ func _execute_until_no_valid_tile(gridmap: GridMap, available_spots: Array) -> A
 		_place_element(gridmap, pos, placed_positions, placed_heats)
 
 	_finalize_heatmap(placed_heats)
+	UGen.add_step(UGen.Step.OBJECTS, placed_positions)
 
 	return placed_positions
 

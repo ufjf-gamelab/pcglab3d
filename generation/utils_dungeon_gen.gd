@@ -57,6 +57,22 @@ var room_exit_portals_heatmap = {}
 enum Spawn { RANDOM, SMART }
 var SPAWN: Spawn = Spawn.RANDOM
 
+enum Step { CUT, ROOM, CORRIDOR, PORTALS, OBJECTS }
+var steps: Array[Dictionary] = []
+
+func add_step(type: Step, cells: Array):
+	if cells.is_empty():
+		return
+	steps.append({"type": type, "cells": cells.duplicate()})
+
+func rects_to_cells(rects: Array) -> Array[Vector3i]:
+	var cells: Array[Vector3i] = []
+	for rect in rects:
+		for x in range(rect.position.x, rect.end.x):
+			for z in range(rect.position.y, rect.end.y):
+				cells.append(Vector3i(x, 0, z))
+	return cells
+
 func refresh_rooms(gridmap: GridMap):
 	var claimed := {}
 	for room in rooms:
@@ -314,6 +330,7 @@ func _place_linked_portals(gridmap: GridMap, available_spots: Array[Vector3i], p
 			if a.distance_squared_to(b) > entry.distance_squared_to(exit):
 				entry = a
 				exit = b
+	add_step(Step.PORTALS, portals)
 	
 	UHeat.heatmaps[UHeat.ENTRY_PORTALS].append(UHeat.create_heatmap_bfs(gridmap, entry, UHeat.ENTRY_PORTALS))
 	UHeat.heatmaps[UHeat.EXIT_PORTALS].append(UHeat.exit_portals_heatmap(gridmap, entry, portals))
@@ -341,6 +358,7 @@ func _handle_room_portals_spawn(gridmap: GridMap, available_spots: Array[Vector3
 		# Posiciona os portais
 		gridmap.set_cell_item(portal1_pos, UGen.PORTAL_ID)
 		gridmap.set_cell_item(portal2_pos, UGen.PORTAL_ID)
+		add_step(Step.PORTALS, [portal1_pos, portal2_pos])
 		
 		var curr_portal_keys = UGen.portal_links.keys()
 		if len(curr_portal_keys) == 0:

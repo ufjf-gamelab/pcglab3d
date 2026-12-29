@@ -19,6 +19,8 @@ extends Node3D
 @onready var dresser: DungeonDresser = $DungeonDresser
 @onready var portal_links: PortalLinks = $PortalLinks
 @onready var path_visualizer := $PathVisualizer
+@onready var heatmap_visualizer := $HeatmapVisualizer
+@onready var step_view: StepView = $StepView
 @onready var experiment_screen: ExperimentScreen = $ExperimentScreen
 
 
@@ -49,7 +51,6 @@ const INPUT_ACTIONS: Array[StringName] = [
 	&"show_portals_heatmaps", &"recalculate_heatmaps",
 	&"pathfinding", &"toggle_experiment",
 	&"save", &"load",
-	&"tool_select", &"tool_build", &"tool_erase", &"tool_link", &"tool_move",
 	&"structure_1", &"structure_2", &"structure_3", &"structure_4",
 	&"structure_5", &"structure_6", &"structure_7",
 ]
@@ -61,10 +62,20 @@ const STRUCTURE_KEYS := {
 }
 
 
+const EDIT_ACTIONS: Array[StringName] = [
+	&"show_enemies_heatmaps", &"show_coins_heatmaps", &"show_banners_heatmaps",
+	&"show_portals_heatmaps", &"recalculate_heatmaps", &"pathfinding",
+	&"tool_select", &"tool_build", &"tool_erase", &"tool_link", &"tool_move",
+	&"structure_1", &"structure_2", &"structure_3", &"structure_4",
+	&"structure_5", &"structure_6", &"structure_7",
+]
+
+
 # Modo construção
 var tool := Builder.Tool.SELECT
 var selected_room := -1
 var show_links := true
+var show_path := true
 var auto_heatmap := true
 var chart_open := false
 var experiment_open := false
@@ -87,17 +98,35 @@ func _ready():
 	builder.cell_selected.connect(_on_cell_selected)
 	builder.move_started.connect(_on_move_started)
 	builder.move_canceled.connect(_on_move_canceled)
-	action_menu.set_seed(edit_tools.dungeon_seed)
-	action_menu.generator_changed.connect(_on_generator_changed)
-	_on_generator_changed(action_menu.get_selected_generator())
+	action_menu.generator_panel.set_seed(edit_tools.dungeon_seed)
+	builder.edit_requested.connect(action_menu.step_player.finish)
+	action_menu.path_type_changed.connect(_on_path_type_changed)
+	action_menu.step_player.step_changed.connect(_on_step_changed)
 	dresser.entity_placed.connect(_on_entity_placed)
-	edit_tools.on_generate_dungeon_pressed(action_menu.get_selected_generator(), action_menu.get_room_size(), action_menu.get_map_size())
+	generate_dungeon()
 
-func _on_generator_changed(id: int):
-	var bsp := id == EditTools.Generator.BSP
-	action_menu.set_map_size_mode(bsp)
-	if not bsp:
-		action_menu.set_room_size(edit_tools.default_room_size(id))
+func generate_dungeon():
+	var panel := action_menu.generator_panel
+	var old_map_size: int = UGen.MAP_SIZE
+	panel.cancel_pending()
+	edit_tools.dungeon_seed = panel.get_seed()
+	UGen.SPAWN = panel.get_spawn_mode() as UGen.Spawn
+	edit_tools.on_generate_dungeon_pressed(panel.selected_generator.id, panel.get_room_size(), panel.get_map_size())
+	panel.set_seed(edit_tools.used_seed)
+	action_menu.step_player.set_steps(UGen.steps)
+	if UGen.MAP_SIZE != old_map_size:
+		view.fit_map()
+	selected_room = mini(selected_room, UGen.rooms.size() - 1)
+	_show_room_info()
+
+func _on_step_changed(index: int):
+	step_view.show_step(action_menu.step_player.steps, index)
+	_apply_visualization()
+	_apply_builder_state()
+
+func _on_path_type_changed(type: int):
+	edit_tools.PATH_TYPE = type as EditTools.Pathfing
+	edit_tools.refresh_chart()
 
 func _on_back_button_pressed():
 	get_tree().paused = false
@@ -181,22 +210,23 @@ func _unhandled_input(event):
 func _run_action(action: StringName):
 	if experiment_screen.running:
 		return
-	if experiment_open and action not in [&"toggle_experiment", &"show_editor"]:
+	if experiment_open and action not in [&"toggle_experiment", &"toggle_mode"]:
 		return
 	if action != &"toggle_mode" and mode != Mode.CREATION:
 		return
+	if action in EDIT_ACTIONS:
+		action_menu.step_player.finish()
 
 	match action:
 		&"generate_dungeon":
-			edit_tools.dungeon_seed = action_menu.get_seed()
-			UGen.SPAWN = action_menu.get_spawn_mode() as UGen.Spawn
-			edit_tools.on_generate_dungeon_pressed(action_menu.get_selected_generator(), action_menu.get_room_size(), action_menu.get_map_size())
-			action_menu.set_seed(edit_tools.used_seed)
-			selected_room = mini(selected_room, UGen.rooms.size() - 1)
-			_show_room_info()
+			generate_dungeon()
 		&"random_seed":
-			action_menu.set_seed(randi())
+			action_menu.generator_panel.set_seed(randi())
+			generate_dungeon()
 		&"toggle_mode":
+			if experiment_open:
+				_set_experiment_open(false)
+			action_menu.step_player.finish()
 			edit_tools.clear_heatmaps()
 			action_menu.set_layers([])
 			toggle_mode()
@@ -214,12 +244,15 @@ func _run_action(action: StringName):
 			edit_tools.on_pathfinding_pressed()
 		&"toggle_experiment":
 			_set_experiment_open(not experiment_open)
-		&"show_editor":
-			_set_experiment_open(false)
 		&"save":
 			builder.save_map()
 		&"load":
 			builder.load_map()
+			UGen.steps.clear()
+			action_menu.step_player.set_steps(UGen.steps)
+		&"reset_map":
+			action_menu.generator_panel.set_seed(edit_tools.used_seed)
+			generate_dungeon()
 		&"tool_select":
 			_set_tool(Builder.Tool.SELECT)
 		&"tool_build":
@@ -237,9 +270,16 @@ func _run_action(action: StringName):
 			auto_heatmap = not auto_heatmap
 		&"toggle_portal_links":
 			show_links = not show_links
-			portal_links.visible = show_links
+			_apply_visualization()
 		&"toggle_path":
-			path_visualizer.visible = not path_visualizer.visible
+			show_path = not show_path
+			_apply_visualization()
+		&"view_zoom_in":
+			view.change_zoom(-view.zoom_step)
+		&"view_zoom_out":
+			view.change_zoom(view.zoom_step)
+		&"view_center":
+			view.go_home()
 
 func _on_chart_opened():
 	chart_open = true
@@ -254,32 +294,43 @@ func _on_chart_closed():
 	view.active = true
 	_apply_builder_state()
 
+func _apply_visualization():
+	var map_ready := action_menu.step_player.is_at_end()
+	portal_links.visible = show_links and map_ready and mode == Mode.CREATION
+	path_visualizer.visible = show_path and map_ready
+	heatmap_visualizer.visible = map_ready
+	creation_ui.visible = mode == Mode.CREATION
+	action_menu.set_map_ready(map_ready)
+
 func _set_experiment_open(open: bool):
 	experiment_open = open
 	experiment_screen.visible = open
 	action_menu.set_experiment_open(open)
 	view.input_locked = open
 	_apply_builder_state()
+	_apply_visualization()
 
 func _open_experiment_run(run_info: Dictionary):
 	_set_experiment_open(false)
-	action_menu.set_seed(run_info.seed)
-	action_menu.set_generator(run_info.generator)
-	action_menu.set_spawn_mode(run_info.spawn)
-	action_menu.set_room_size(Vector2i(run_info.size.min, run_info.size.max))
-	edit_tools.dungeon_seed = run_info.seed
-	UGen.SPAWN = run_info.spawn
-	edit_tools.on_generate_dungeon_pressed(run_info.generator, Vector2i(run_info.size.min, run_info.size.max))
+	action_menu.show_tab(ActionMenu.Tab.ANALYSIS)
+	var panel := action_menu.generator_panel
+	panel.set_seed(run_info.seed)
+	panel.select_generator(run_info.generator)
+	panel.set_spawn_mode(run_info.spawn)
+	panel.set_size_range(Vector2i(run_info.size.min, run_info.size.max))
+	generate_dungeon()
 	selected_room = -1
 	_show_room_info()
 
 	edit_tools.PATH_TYPE = run_info.path
+	action_menu.set_path_type(run_info.path)
 	edit_tools.recalculate_heatmaps(run_info.layers)
 	action_menu.set_layers(run_info.layers)
 	edit_tools.on_pathfinding_pressed()
 
 func _set_tool(new_tool: Builder.Tool):
 	builder.cancel_move()
+	action_menu.step_player.finish()
 	tool = new_tool
 	builder.tool = tool
 	action_menu.set_tool(tool)
@@ -296,6 +347,8 @@ func _on_cell_hovered(cell: Vector3i):
 	action_menu.set_cell(cell, _room_of(cell))
 
 func _on_cell_changed(cell: Vector3i):
+	if not action_menu.step_player.locked:
+		action_menu.step_player.set_locked(true)
 	var old_room := _room_of(cell)
 	UGen.refresh_rooms(gridmap)
 	var room := _room_of(cell)
@@ -314,6 +367,8 @@ func _on_move_canceled(cell: Vector3i):
 
 func _on_cell_selected(cell: Vector3i):
 	selected_room = _room_of(cell)
+	if selected_room != -1:
+		action_menu.show_tab(ActionMenu.Tab.ANALYSIS)
 	_show_room_info()
 	edit_tools.show_room_chart(selected_room)
 
@@ -353,14 +408,16 @@ func _show_room_info():
 
 func _apply_builder_state():
 	var active := mode == Mode.CREATION and not experiment_open
-	action_menu.set_palette_visible(active)
-	action_menu.set_palette_raised(chart_open)
+	var map_ready := action_menu.step_player.is_at_end()
+	builder.editing = map_ready
 	if active:
 		builder.process_mode = Node.PROCESS_MODE_INHERIT
 		builder.set_process(true)
-		show_selector()
 	else:
 		builder.process_mode = Node.PROCESS_MODE_DISABLED
+	if active and map_ready:
+		show_selector()
+	else:
 		hide_selector()
 
 func toggle_mode() -> void:
@@ -415,10 +472,9 @@ func enter_creation_mode():
 
 	view.active = true
 
-	creation_ui.visible = true
 	action_menu.visible = true
 	game_hud.visible = false
-	portal_links.visible = show_links
+	_apply_visualization()
 
 func _activate_room_portals(room_index: int):
 	var room = UGen.rooms_elements_pos[room_index]
@@ -461,10 +517,9 @@ func enter_play_mode():
 	
 	view.active = false
 
-	creation_ui.visible = false
 	action_menu.visible = false
 	game_hud.visible = true
-	portal_links.visible = false
+	_apply_visualization()
 	
 	var player = _player()
 	if player:

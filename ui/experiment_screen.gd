@@ -21,6 +21,8 @@ var selected := -1
 var selected_room := 0
 
 func _ready():
+	for button: BaseButton in find_children("*", "BaseButton", true, false):
+		button.focus_mode = Control.FOCUS_NONE
 	visible = false
 	%Folder.text = default_folder()
 	%Run.pressed.connect(_on_run_pressed)

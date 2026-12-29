@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="GeneratorInfo" format=3 uid="uid://b7s7qrfntk3bf"]
+
+[ext_resource type="Script" uid="uid://dltjwjifm25bt" path="res://generation/generator_info.gd" id="1_kpsqc"]
+[ext_resource type="Texture2D" uid="uid://ce61siy27pqhk" path="res://assets/sprites/generators/bsp_1.png" id="2_whfje"]
+
+[resource]
+script = ExtResource("1_kpsqc")
+id = 4
+title = "BSP 3"
+uses_map_size = true
+presets = Array[Vector2i]([Vector2i(32, 32), Vector2i(48, 48), Vector2i(72, 72)])
+thumbnail = ExtResource("2_whfje")
