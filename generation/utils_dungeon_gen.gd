@@ -65,13 +65,13 @@ func add_step(type: Step, cells: Array):
 		return
 	steps.append({"type": type, "cells": cells.duplicate()})
 
-func rects_to_cells(rects: Array) -> Array[Vector3i]:
-	var cells: Array[Vector3i] = []
+func rects_to_cells(rects: Array) -> Array:
+	var cells := {}
 	for rect in rects:
 		for x in range(rect.position.x, rect.end.x):
 			for z in range(rect.position.y, rect.end.y):
-				cells.append(Vector3i(x, 0, z))
-	return cells
+				cells[Vector3i(x, 0, z)] = true
+	return cells.keys()
 
 func refresh_rooms(gridmap: GridMap):
 	var claimed := {}
