@@ -1,12 +1,12 @@
 [gd_resource type="Resource" script_class="GeneratorInfo" format=3 uid="uid://wmt13qi4yr78"]
 
 [ext_resource type="Script" uid="uid://dltjwjifm25bt" path="res://generation/generator_info.gd" id="1_nrmss"]
-[ext_resource type="Texture2D" uid="uid://bj5sh1thk8joi" path="res://assets/sprites/generators/bsp_2.png" id="2_p2jai"]
+[ext_resource type="Texture2D" uid="uid://bj5sh1thk8joi" path="res://assets/sprites/generators/bsp.png" id="2_p2jai"]
 
 [resource]
 script = ExtResource("1_nrmss")
-id = 3
-title = "BSP 2"
+id = 2
+title = "BSP"
 uses_map_size = true
 presets = Array[Vector2i]([Vector2i(32, 32), Vector2i(48, 48), Vector2i(72, 72)])
 thumbnail = ExtResource("2_p2jai")

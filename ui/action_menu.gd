@@ -64,6 +64,9 @@ func set_tool(tool: int):
 func set_structure(index: int):
 	press_button_with("structure", index)
 
+func set_portals_available(available: bool):
+	find_button_with("action", &"show_portals_heatmaps").disabled = not available
+
 func set_layers(layers: Array):
 	find_button_with("action", &"hide_heatmaps").button_pressed = layers.is_empty()
 	for action in EditTools.LAYER_ACTIONS:

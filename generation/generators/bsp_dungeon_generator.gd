@@ -3,13 +3,12 @@ extends Node
 const MIN_PARTITION := 12
 const MIN_ROOM := 6
 const ROOM_MARGIN := 3
-const CORRIDOR_WIDTH := 3
+const CORRIDOR_WIDTH := 2
 
 const MAX_PARTITION := 30
 const STOP_CHANCE := 0.3
 
 var MAP_SIZE = 48
-var allow_l_corridors := true
 
 var partitions: Array[Rect2i] = []
 var connections: Array[Dictionary] = []
@@ -18,6 +17,7 @@ var corridors := []
 
 func generate_dungeon_bsp(gridmap: GridMap):
 	UGen.portal_links = {}
+	UGen.doors = {}
 	UGen.rooms.clear()
 	UGen.rooms_elements_pos.clear()
 	gridmap.clear()
@@ -32,7 +32,7 @@ func generate_dungeon_bsp(gridmap: GridMap):
 	for room in rect_rooms:
 		add_room(gridmap, [room])
 	for corridor in corridors:
-		add_room(gridmap, corridor)
+		add_room(gridmap, corridor_rects(corridor))
 		if corridor.size() == 1:
 			link_corridor(corridor[0])
 		else:
@@ -135,7 +135,7 @@ func create_corridor(first_rooms: Array[Rect2i], second_rooms: Array[Rect2i], ve
 	
 	if shortest.has_area():
 		add_corridor([shortest])
-	elif allow_l_corridors:
+	else:
 		create_l_corridor(first_rooms, second_rooms)
 
 func create_l_corridor(first_rooms: Array[Rect2i], second_rooms: Array[Rect2i]):
@@ -156,7 +156,10 @@ func create_l_corridor(first_rooms: Array[Rect2i], second_rooms: Array[Rect2i]):
 
 func add_corridor(corridor: Array):
 	corridors.append(corridor)
-	UGen.add_step(UGen.Step.CORRIDOR, UGen.rects_to_cells(corridor))
+	UGen.add_step(UGen.Step.CORRIDOR, UGen.rects_to_cells(corridor_rects(corridor)))
+
+func corridor_rects(corridor: Array) -> Array:
+	return corridor
 
 func corridor_between(a: Rect2i, b: Rect2i, vertical: bool) -> Rect2i:
 	var half := int(CORRIDOR_WIDTH / 2.0)
@@ -187,7 +190,7 @@ func l_corridor_between(a: Rect2i, b: Rect2i) -> Array:
 	var horizontal := Rect2i(x - half, y - half, CORRIDOR_WIDTH, CORRIDOR_WIDTH)
 	if x >= a.end.x + 3:
 		horizontal.position.x = a.end.x + 1
-		horizontal.end.x = x + half + 1
+		horizontal.end.x = x - half + CORRIDOR_WIDTH
 	elif x <= a.position.x - 4:
 		horizontal.end.x = a.position.x - 1
 	else:
@@ -196,7 +199,7 @@ func l_corridor_between(a: Rect2i, b: Rect2i) -> Array:
 	var vertical := Rect2i(x - half, y - half, CORRIDOR_WIDTH, CORRIDOR_WIDTH)
 	if y >= b.end.y + 3:
 		vertical.position.y = b.end.y + 1
-		vertical.end.y = y + half + 1
+		vertical.end.y = y - half + CORRIDOR_WIDTH
 	elif y <= b.position.y - 4:
 		vertical.end.y = b.position.y - 1
 	else:
@@ -261,6 +264,6 @@ func spawn_dungeon_elements(gridmap: GridMap):
 	UGen.rooms_elements_quantity.clear()
 	for index in UGen.rooms.size():
 		var room: Array[Vector3i] = UGen.rooms[index].duplicate()
-		var portals: Array[Vector3i] = room.filter(func(cell): return UGen.portal_links.has(cell))
+		var portals: Array[Vector3i] = room.filter(func(cell): return UGen.room_links().has(cell))
 		var is_corridor := index >= rect_rooms.size()
 		UGen.spawn_room_elements(gridmap, room, index, index == 0, portals, not is_corridor)

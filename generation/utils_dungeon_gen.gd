@@ -31,6 +31,8 @@ var portal_links: Dictionary = {}
 var firstPortal: Vector3i
 var lastPortal: Vector3i
 
+var doors: Dictionary = {}
+
 # Proporção de elemento e número de tiles
 var ENEMIES_RATE = UHeat.MAX_DISTANCE[UHeat.ENEMIES] * UHeat.MAX_DISTANCE[UHeat.ENEMIES]
 var COINS_RATE = UHeat.MAX_DISTANCE[UHeat.COINS] * UHeat.MAX_DISTANCE[UHeat.COINS]
@@ -72,6 +74,12 @@ func rects_to_cells(rects: Array) -> Array:
 			for z in range(rect.position.y, rect.end.y):
 				cells[Vector3i(x, 0, z)] = true
 	return cells.keys()
+
+func has_doors() -> bool:
+	return not doors.is_empty()
+
+func room_links() -> Dictionary:
+	return doors if has_doors() else portal_links
 
 func refresh_rooms(gridmap: GridMap):
 	var claimed := {}
@@ -197,6 +205,7 @@ func spawn_room_elements(gridmap: GridMap, available_spots: Array[Vector3i], roo
 	room_enemies_heatmap = {}
 	room_entry_portals_heatmap = {}
 	room_exit_portals_heatmap = {}
+	UHeat.set_search_area(room_index)
 	
 	var room_portals: Array[Vector3i]
 	var exits: Array[Vector3i]
@@ -324,13 +333,15 @@ func _place_linked_portals(gridmap: GridMap, available_spots: Array[Vector3i], p
 	var entry := portals[0]
 	var exit := portals[0]
 	for a in portals:
-		gridmap.set_cell_item(a, UGen.PORTAL_ID)
+		if not has_doors():
+			gridmap.set_cell_item(a, UGen.PORTAL_ID)
 		available_spots.erase(a)
 		for b in portals:
 			if a.distance_squared_to(b) > entry.distance_squared_to(exit):
 				entry = a
 				exit = b
-	add_step(Step.PORTALS, portals)
+	if not has_doors():
+		add_step(Step.PORTALS, portals)
 	
 	UHeat.heatmaps[UHeat.ENTRY_PORTALS].append(UHeat.create_heatmap_bfs(gridmap, entry, UHeat.ENTRY_PORTALS))
 	UHeat.heatmaps[UHeat.EXIT_PORTALS].append(UHeat.exit_portals_heatmap(gridmap, entry, portals))

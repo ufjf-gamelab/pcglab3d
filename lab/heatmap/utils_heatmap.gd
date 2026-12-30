@@ -68,6 +68,17 @@ var decay_func_types = {
 const LAYERS = [ENEMIES, COINS, BANNERS, PORTALS]
 var visible_layers: Array = []
 
+var search_area: Dictionary = {}
+
+func set_search_area(room: int):
+	search_area = {}
+	if UGen.has_doors():
+		for cell in UGen.rooms[room]:
+			search_area[cell] = true
+
+func is_out_of_reach(cell: Vector3i, distance: int, max_distance: int) -> bool:
+	return UGen.has_doors() and distance >= max_distance and not search_area.has(cell)
+
 func switch_decay_func(max_value: float, distance: int, max_distance: int) -> float:
 	match decay_func_type:
 		"linear":
@@ -108,7 +119,7 @@ func create_heatmap_bfs(gridmap: GridMap, start_cell: Vector3i, element: String)
 			var neighbor = current + direction
 			
 			# Se o vizinho já foi visitado, pula
-			if heatmap.has(neighbor):
+			if heatmap.has(neighbor) or is_out_of_reach(neighbor, current_dist + 1, max_distance):
 				continue
 			
 			# Captura ID do vizinho
@@ -200,6 +211,8 @@ func show_heatmaps(gridmap: GridMap, element_heatmaps, cell_size := 1.0, bipolar
 	heatmap_multimesh.visible = true
 
 func layer_maps(layer: String, room: int) -> Array[Dictionary]:
+	if UGen.has_doors():
+		return [create_same_element_type_combined_heatmap(heatmaps[layer])]
 	if layer == PORTALS:
 		return [heatmaps[ENTRY_PORTALS][room], heatmaps[EXIT_PORTALS][room]]
 	return [heatmaps[layer][room]]
@@ -220,10 +233,13 @@ func mixed_heatmap(layers: Array, room: int) -> Dictionary:
 func show_layers(gridmap: GridMap, layers: Array):
 	deactivate_heatmaps()
 	layers = LAYERS.filter(func(layer): return layer in layers)
+	if UGen.has_doors():
+		layers.erase(PORTALS)
 	if layers.is_empty():
 		return
 	var maps := []
-	for room in heatmaps[COINS].size():
+	var map_count: int = 1 if UGen.has_doors() else heatmaps[COINS].size()
+	for room in map_count:
 		maps.append(mixed_heatmap(layers, room))
 	show_heatmaps(gridmap, maps, 1, is_bipolar(layers))
 	visible_layers = layers
@@ -264,6 +280,7 @@ func exit_portals_heatmap(gridmap: GridMap, entry: Vector3i, exits: Array[Vector
 func room_heatmaps(gridmap: GridMap, index: int) -> Dictionary:
 	var elements_pos = UGen.rooms_elements_pos[index]
 	var room := {}
+	set_search_area(index)
 	
 	# Recria heatmaps de portais (portais nao mudam de posicao)
 	room[ENTRY_PORTALS] = create_heatmap_bfs(gridmap, elements_pos["portal1_pos"], ENTRY_PORTALS)

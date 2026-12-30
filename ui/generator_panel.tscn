@@ -3,10 +3,8 @@
 [ext_resource type="Script" uid="uid://d3psn223w5f7y" path="res://ui/generator_panel.gd" id="1_u7kjb"]
 [ext_resource type="Resource" uid="uid://dhjm4rh646nug" path="res://generation/infos/geometric.tres" id="2_q3ags"]
 [ext_resource type="Resource" uid="uid://8jinvqwoxrf3" path="res://generation/infos/cellular.tres" id="3_x1eso"]
-[ext_resource type="Resource" uid="uid://bnfpgwsxent6l" path="res://generation/infos/bsp_1.tres" id="4_rgugm"]
-[ext_resource type="Resource" uid="uid://wmt13qi4yr78" path="res://generation/infos/bsp_2.tres" id="5_ustkk"]
-[ext_resource type="Resource" uid="uid://b7s7qrfntk3bf" path="res://generation/infos/bsp_3.tres" id="8_5r3g0"]
-[ext_resource type="Resource" uid="uid://dklx1quvnl4yd" path="res://generation/infos/bsp_4.tres" id="9_2tn0r"]
+[ext_resource type="Resource" uid="uid://wmt13qi4yr78" path="res://generation/infos/bsp.tres" id="5_ustkk"]
+[ext_resource type="Resource" uid="uid://c3pop2y2x52hd" path="res://generation/infos/bsp_connected.tres" id="8_v2mfa"]
 [ext_resource type="Script" uid="uid://dltjwjifm25bt" path="res://generation/generator_info.gd" id="6_dg6ty"]
 [ext_resource type="Texture2D" uid="uid://1d25wqgj01kb" path="res://assets/sprites/ui/dice.svg" id="7_cgbgx"]
 
@@ -17,7 +15,7 @@ offset_right = 256.0
 offset_bottom = 640.0
 theme_override_constants/separation = 10
 script = ExtResource("1_u7kjb")
-generators = Array[ExtResource("6_dg6ty")]([ExtResource("2_q3ags"), ExtResource("3_x1eso"), ExtResource("4_rgugm"), ExtResource("5_ustkk"), ExtResource("8_5r3g0"), ExtResource("9_2tn0r")])
+generators = Array[ExtResource("6_dg6ty")]([ExtResource("2_q3ags"), ExtResource("3_x1eso"), ExtResource("5_ustkk"), ExtResource("8_v2mfa")])
 
 [node name="GeneratorsPage" type="VBoxContainer" parent="." unique_id=126095330]
 layout_mode = 2
@@ -29,7 +27,7 @@ layout_mode = 2
 placeholder_text = "Buscar gerador"
 
 [node name="Scroll" type="ScrollContainer" parent="GeneratorsPage" unique_id=88364218]
-custom_minimum_size = Vector2(0, 276)
+custom_minimum_size = Vector2(0, 216)
 layout_mode = 2
 horizontal_scroll_mode = 0
 

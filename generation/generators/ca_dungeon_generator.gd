@@ -25,6 +25,7 @@ const BASE_2D_DIRECTIONS := [
 
 func generate_dungeon_ca(gridmap: GridMap, room_count: int = UGen.ROOM_COUNT):
 	UGen.portal_links = {}
+	UGen.doors = {}
 	
 	# Limpa as salas existentes e seus elementos
 	UGen.rooms.clear()

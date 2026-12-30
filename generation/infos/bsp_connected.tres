@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="GeneratorInfo" format=3 uid="uid://c3pop2y2x52hd"]
+
+[ext_resource type="Script" uid="uid://dltjwjifm25bt" path="res://generation/generator_info.gd" id="1_h4kwe"]
+[ext_resource type="Texture2D" uid="uid://b206y6opaj4in" path="res://assets/sprites/generators/bsp_connected.png" id="2_x7dqu"]
+
+[resource]
+script = ExtResource("1_h4kwe")
+id = 3
+title = "BSP conectado"
+uses_map_size = true
+presets = Array[Vector2i]([Vector2i(32, 32), Vector2i(48, 48), Vector2i(72, 72)])
+thumbnail = ExtResource("2_x7dqu")

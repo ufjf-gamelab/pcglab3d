@@ -4,9 +4,10 @@ class_name EditTools
 const CA_GENERATOR = preload("res://generation/generators/ca_dungeon_generator.gd")
 const GENERATOR = preload("res://generation/generators/dungeon_generator.gd")
 const BSP_GENERATOR = preload("res://generation/generators/bsp_dungeon_generator.gd")
+const BSP_CONNECTED_GENERATOR = preload("res://generation/generators/bsp_connected_dungeon_generator.gd")
 const PATHFINDER = preload("res://lab/pathfinding/pathfinding.gd")
 
-enum Generator { GEOMETRIC, CELLULAR, BSP_1, BSP_2, BSP_3, BSP_4 }
+enum Generator { GEOMETRIC, CELLULAR, BSP, BSP_CONNECTED }
 
 const LAYER_ACTIONS := {
 	&"show_enemies_heatmaps": UHeat.ENEMIES,
@@ -98,9 +99,8 @@ func on_generate_dungeon_pressed(type := Generator.GEOMETRIC, room_size := Vecto
 				ca_generator.set_room_size(room_size.x, room_size.y)
 			ca_generator.generate_dungeon_ca(gridmap)
 			ca_generator.spawn_dungeon_elements(gridmap)
-		Generator.BSP_1, Generator.BSP_2, Generator.BSP_3, Generator.BSP_4:
-			var bsp_generator = BSP_GENERATOR.new()
-			bsp_generator.allow_l_corridors = type in [Generator.BSP_2, Generator.BSP_4]
+		Generator.BSP, Generator.BSP_CONNECTED:
+			var bsp_generator = BSP_GENERATOR.new() if type == Generator.BSP else BSP_CONNECTED_GENERATOR.new()
 			if map_size > 0:
 				bsp_generator.MAP_SIZE = map_size
 			bsp_generator.generate_dungeon_bsp(gridmap)

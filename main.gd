@@ -114,6 +114,8 @@ func generate_dungeon():
 	edit_tools.on_generate_dungeon_pressed(panel.selected_generator.id, panel.get_room_size(), panel.get_map_size())
 	panel.set_seed(edit_tools.used_seed)
 	action_menu.step_player.set_steps(UGen.steps)
+	action_menu.set_portals_available(not UGen.has_doors())
+	action_menu.set_layers(UHeat.visible_layers)
 	if UGen.MAP_SIZE != old_map_size:
 		view.fit_map()
 	selected_room = mini(selected_room, UGen.rooms.size() - 1)
@@ -170,7 +172,7 @@ func _player() -> Player:
 	return get_tree().get_first_node_in_group("Players")
 
 func _show_room(index: int):
-	active_room = index
+	active_room = -1 if UGen.has_doors() else index
 	_apply_active_room()
 
 func _apply_active_room():
@@ -386,14 +388,15 @@ func _show_room_info():
 	var exits = UGen.rooms_elements_pos[selected_room].exits_pos
 	var entries = exits if entry in exits else [entry]
 
+	var links := UGen.room_links()
 	var arrives_from := []
-	for from in UGen.portal_links:
-		if UGen.portal_links[from] in entries and _room_of(from) != selected_room:
+	for from in links:
+		if links[from] in entries and _room_of(from) != selected_room:
 			arrives_from.append(_room_of(from) + 1)
 
 	var leads_to := []
 	for exit in exits:
-		var destination = UGen.portal_links.get(exit)
+		var destination = links.get(exit)
 		if destination != null:
 			leads_to.append(_room_of(destination) + 1)
 

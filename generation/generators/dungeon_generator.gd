@@ -12,6 +12,7 @@ var rect_rooms := [] # Array[Array[Rect2i]]
 # Gera N salas da dungeon
 func generate_dungeon(gridmap: GridMap, room_count: int = UGen.ROOM_COUNT):
 	UGen.portal_links = {}
+	UGen.doors = {}
 	
 	# Limpa lista de salas
 	rect_rooms.clear()
