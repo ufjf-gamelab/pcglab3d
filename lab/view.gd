@@ -94,9 +94,7 @@ func handle_input(delta):
 	
 	input = input.rotated(Vector3.UP, rotation.y).normalized()
 	
-	camera_position += input * move_speed * delta
-	camera_position.x = clampf(camera_position.x, UGen.BUILD_AREA.position.x, UGen.BUILD_AREA.end.x)
-	camera_position.z = clampf(camera_position.z, UGen.BUILD_AREA.position.y, UGen.BUILD_AREA.end.y)
+	camera_position = keep_inside_map(camera_position + input * move_speed * delta)
 	
 	# Zoom in/out
 	
@@ -110,6 +108,25 @@ func handle_input(delta):
 	
 	if Input.is_action_pressed("camera_center") and not typing:
 		go_home()
+
+func drag_ground(from: Vector2, to: Vector2, zoom_factor: float, angle: float):
+	var grabbed_point := ground_point(from)
+	zoom = clampf(camera.position.z * zoom_factor, min_zoom, max_zoom)
+	camera.position = Vector3(0, 0, zoom)
+	rotation.y += angle
+	camera_rotation = rotation_degrees
+	apply_screen_offset()
+	camera_position = keep_inside_map(position + grabbed_point - ground_point(to))
+	position = camera_position
+
+func ground_point(screen_position: Vector2) -> Vector3:
+	var ground := Plane(Vector3.UP, Vector3.ZERO)
+	return ground.intersects_ray(camera.project_ray_origin(screen_position), camera.project_ray_normal(screen_position))
+
+func keep_inside_map(target: Vector3) -> Vector3:
+	target.x = clampf(target.x, UGen.BUILD_AREA.position.x, UGen.BUILD_AREA.end.x)
+	target.z = clampf(target.z, UGen.BUILD_AREA.position.y, UGen.BUILD_AREA.end.y)
+	return target
 
 func mouse_over_ui() -> bool:
 	var mouse := get_viewport().get_mouse_position()

@@ -7,6 +7,7 @@ extends Node3D
 @onready var creation_ui := $UI/CreationUI
 @onready var game_hud := $UI/GameHUD
 @onready var view := $View
+@onready var touch_gestures: TouchGestures = $TouchGestures
 @onready var nav_region: NavigationRegion3D = $NavigationRegion3D
 @onready var health_bar: ProgressBar = $UI/GameHUD/LightBar
 @onready var coins_ui: HBoxContainer = $UI/GameHUD/Coins
@@ -136,7 +137,6 @@ func _on_back_button_pressed():
 	toggle_mode()
 
 func show_selector():
-	builder.selector.visible = tool != Builder.Tool.SELECT
 	builder.selector_container.visible = tool == Builder.Tool.BUILD
 
 func hide_selector():
@@ -335,6 +335,7 @@ func _set_tool(new_tool: Builder.Tool):
 	action_menu.step_player.finish()
 	tool = new_tool
 	builder.tool = tool
+	touch_gestures.one_finger_draws = tool != Builder.Tool.SELECT
 	action_menu.set_tool(tool)
 	_apply_builder_state()
 
