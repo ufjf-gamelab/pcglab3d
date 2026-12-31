@@ -1,14 +1,13 @@
 extends Node
 
-const MIN_PARTITION := 12
 const MIN_ROOM := 6
 const ROOM_MARGIN := 3
-const CORRIDOR_WIDTH := 2
-
-const MAX_PARTITION := 30
-const STOP_CHANCE := 0.3
 
 var MAP_SIZE = 48
+var min_partition := 12
+var max_partition := 30
+var stop_chance := 0.3
+var corridor_width := 2
 
 var partitions: Array[Rect2i] = []
 var connections: Array[Dictionary] = []
@@ -58,11 +57,11 @@ func create_layout():
 
 func split(partition: Rect2i):
 	var longest := maxi(partition.size.x, partition.size.y)
-	if longest < MIN_PARTITION * 2:
+	if longest < min_partition * 2:
 		partitions.append(partition)
 		return
 	var is_whole_map = partition.get_area() == MAP_SIZE * MAP_SIZE
-	if not is_whole_map and longest < MAX_PARTITION and randf() < STOP_CHANCE:
+	if not is_whole_map and longest < max_partition and randf() < stop_chance:
 		partitions.append(partition)
 		return
 
@@ -73,12 +72,12 @@ func split(partition: Rect2i):
 		vertical = false
 
 	var length := partition.size.x if vertical else partition.size.y
-	if length < MIN_PARTITION * 2:
+	if length < min_partition * 2:
 		vertical = not vertical
 		length = partition.size.x if vertical else partition.size.y
 
-	var min_cut := maxi(MIN_PARTITION, int(length * 0.3))
-	var max_cut := mini(length - MIN_PARTITION, int(length * 0.7))
+	var min_cut := maxi(min_partition, int(length * 0.3))
+	var max_cut := mini(length - min_partition, int(length * 0.7))
 	var cut := randi_range(min_cut, max_cut)
 
 	var first := partition
@@ -165,7 +164,7 @@ func corridor_rects(corridor: Array) -> Array:
 	return corridor
 
 func corridor_between(a: Rect2i, b: Rect2i, vertical: bool) -> Rect2i:
-	var half := int(CORRIDOR_WIDTH / 2.0)
+	var half := int(corridor_width / 2.0)
 	if vertical:
 		var min_y := maxi(a.position.y, b.position.y) + 1
 		var max_y := mini(a.end.y, b.end.y) - 2
@@ -174,7 +173,7 @@ func corridor_between(a: Rect2i, b: Rect2i, vertical: bool) -> Rect2i:
 		var y := randi_range(min_y, max_y)
 		var start := a.end.x + 1
 		var end := b.position.x - 1
-		return Rect2i(start, y - half, end - start, CORRIDOR_WIDTH)
+		return Rect2i(start, y - half, end - start, corridor_width)
 	
 	var min_x := maxi(a.position.x, b.position.x) + 1
 	var max_x := mini(a.end.x, b.end.x) - 2
@@ -183,26 +182,26 @@ func corridor_between(a: Rect2i, b: Rect2i, vertical: bool) -> Rect2i:
 	var x := randi_range(min_x, max_x)
 	var top := a.end.y + 1
 	var bottom := b.position.y - 1
-	return Rect2i(x - half, top, CORRIDOR_WIDTH, bottom - top)
+	return Rect2i(x - half, top, corridor_width, bottom - top)
 
 func l_corridor_between(a: Rect2i, b: Rect2i) -> Array:
-	var half := int(CORRIDOR_WIDTH / 2.0)
+	var half := int(corridor_width / 2.0)
 	var x := randi_range(b.position.x + 1, b.end.x - 2)
 	var y := randi_range(a.position.y + 1, a.end.y - 2)
 	
-	var horizontal := Rect2i(x - half, y - half, CORRIDOR_WIDTH, CORRIDOR_WIDTH)
+	var horizontal := Rect2i(x - half, y - half, corridor_width, corridor_width)
 	if x >= a.end.x + 3:
 		horizontal.position.x = a.end.x + 1
-		horizontal.end.x = x - half + CORRIDOR_WIDTH
+		horizontal.end.x = x - half + corridor_width
 	elif x <= a.position.x - 4:
 		horizontal.end.x = a.position.x - 1
 	else:
 		return []
 	
-	var vertical := Rect2i(x - half, y - half, CORRIDOR_WIDTH, CORRIDOR_WIDTH)
+	var vertical := Rect2i(x - half, y - half, corridor_width, corridor_width)
 	if y >= b.end.y + 3:
 		vertical.position.y = b.end.y + 1
-		vertical.end.y = y - half + CORRIDOR_WIDTH
+		vertical.end.y = y - half + corridor_width
 	elif y <= b.position.y - 4:
 		vertical.end.y = b.position.y - 1
 	else:
@@ -222,7 +221,7 @@ func touches_something(corridor: Rect2i) -> bool:
 	return false
 
 func link_corridor(corridor: Rect2i):
-	var half := int(CORRIDOR_WIDTH / 2.0)
+	var half := int(corridor_width / 2.0)
 	var first := corridor.position
 	var last := corridor.end - Vector2i.ONE
 	if corridor.size.x > corridor.size.y:
@@ -235,7 +234,7 @@ func link_corridor(corridor: Rect2i):
 		link_portals(Vector3i(x, 0, last.y), Vector3i(x, 0, last.y + 2))
 
 func link_l_corridor(horizontal: Rect2i, vertical: Rect2i):
-	var half := int(CORRIDOR_WIDTH / 2.0)
+	var half := int(corridor_width / 2.0)
 	var y := horizontal.position.y + half
 	if horizontal.position.x < vertical.position.x:
 		link_portals(Vector3i(horizontal.position.x - 2, 0, y), Vector3i(horizontal.position.x, 0, y))

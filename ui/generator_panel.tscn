@@ -137,7 +137,7 @@ layout_mode = 2
 layout_mode = 2
 size_flags_horizontal = 3
 theme_type_variation = &"MutedLabel"
-text = "Lado do mapa"
+text = "Tamanho do mapa"
 
 [node name="MapSize" type="SpinBox" parent="SettingsScroll/SettingsPage/MapSizeRow" unique_id=1723185316]
 unique_name_in_owner = true
@@ -145,6 +145,59 @@ layout_mode = 2
 min_value = 24.0
 max_value = 200.0
 value = 48.0
+suffix = "x 48"
+
+[node name="PartitionRow" type="VBoxContainer" parent="SettingsScroll/SettingsPage" unique_id=1190384627]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+
+[node name="Label" type="Label" parent="SettingsScroll/SettingsPage/PartitionRow" unique_id=1573920846]
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+text = "Tamanho da partição"
+
+[node name="Sizes" type="HBoxContainer" parent="SettingsScroll/SettingsPage/PartitionRow" unique_id=1748206539]
+layout_mode = 2
+
+[node name="PartitionMin" type="SpinBox" parent="SettingsScroll/SettingsPage/PartitionRow/Sizes" unique_id=730518294]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+min_value = 12.0
+max_value = 24.0
+value = 12.0
+
+[node name="To" type="Label" parent="SettingsScroll/SettingsPage/PartitionRow/Sizes" unique_id=264807153]
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+text = "a"
+
+[node name="PartitionMax" type="SpinBox" parent="SettingsScroll/SettingsPage/PartitionRow/Sizes" unique_id=1846293075]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+min_value = 24.0
+max_value = 200.0
+value = 30.0
+
+[node name="StopChanceRow" type="HBoxContainer" parent="SettingsScroll/SettingsPage" unique_id=985136402]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+
+[node name="Label" type="Label" parent="SettingsScroll/SettingsPage/StopChanceRow" unique_id=1302759468]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"MutedLabel"
+text = "Parar de dividir"
+
+[node name="StopChance" type="SpinBox" parent="SettingsScroll/SettingsPage/StopChanceRow" unique_id=417826935]
+unique_name_in_owner = true
+layout_mode = 2
+step = 5.0
+value = 30.0
+suffix = "%"
 
 [node name="CorridorRow" type="VBoxContainer" parent="SettingsScroll/SettingsPage" unique_id=1371846205]
 unique_name_in_owner = true
@@ -163,6 +216,22 @@ layout_mode = 2
 theme_override_constants/h_separation = 8
 theme_override_constants/v_separation = 8
 columns = 2
+
+[node name="Width" type="HBoxContainer" parent="SettingsScroll/SettingsPage/CorridorRow" unique_id=1659302748]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="SettingsScroll/SettingsPage/CorridorRow/Width" unique_id=548197320]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"MutedLabel"
+text = "Largura"
+
+[node name="CorridorWidth" type="SpinBox" parent="SettingsScroll/SettingsPage/CorridorRow/Width" unique_id=1027463859]
+unique_name_in_owner = true
+layout_mode = 2
+min_value = 1.0
+max_value = 3.0
+value = 2.0
 
 [node name="SeparateRooms" type="CheckButton" parent="SettingsScroll/SettingsPage/CorridorRow" unique_id=1428096357]
 unique_name_in_owner = true

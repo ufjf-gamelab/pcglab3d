@@ -99,7 +99,7 @@ func _handle_seed():
 		
 	seed(used_seed)
 
-func on_generate_dungeon_pressed(type := Generator.GEOMETRIC, room_size := Vector2i.ZERO, map_size := 0, corridor_type := Corridor.SIMPLE, rooms_connected := true):
+func on_generate_dungeon_pressed(type := Generator.GEOMETRIC, room_size := Vector2i.ZERO, map_size := 0, corridor_type := Corridor.SIMPLE, rooms_connected := true, bsp_settings := {}):
 	_handle_seed()
 	var layers := UHeat.visible_layers.duplicate()
 	UHeat.deactivate_heatmaps()
@@ -116,6 +116,8 @@ func on_generate_dungeon_pressed(type := Generator.GEOMETRIC, room_size := Vecto
 			var bsp_generator = bsp_generators[corridor_type].new()
 			if map_size > 0:
 				bsp_generator.MAP_SIZE = map_size
+			for setting in bsp_settings:
+				bsp_generator.set(setting, bsp_settings[setting])
 			bsp_generator.generate_dungeon_bsp(gridmap)
 			bsp_generator.spawn_dungeon_elements(gridmap)
 		Generator.GEOMETRIC:
@@ -135,6 +137,7 @@ func rebuild_navigation_mesh():
 	navigation_mesh.sample_partition_type = NavigationMesh.SAMPLE_PARTITION_LAYERS
 	navigation_mesh.geometry_parsed_geometry_type = NavigationMesh.PARSED_GEOMETRY_STATIC_COLLIDERS
 	navigation_mesh.agent_radius = 0.25
+	navigation_mesh.cell_size = 0.125
 	navigation_mesh.cell_height = 0.01
 	
 	var source := NavigationMeshSourceGeometryData3D.new()

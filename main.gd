@@ -111,7 +111,7 @@ func generate_dungeon():
 	panel.cancel_pending()
 	edit_tools.dungeon_seed = panel.get_seed()
 	UGen.SPAWN = panel.get_spawn_mode() as UGen.Spawn
-	edit_tools.on_generate_dungeon_pressed(panel.selected_generator.id, panel.get_room_size(), panel.get_map_size(), panel.get_corridor_type(), panel.are_rooms_connected())
+	edit_tools.on_generate_dungeon_pressed(panel.selected_generator.id, panel.get_room_size(), panel.get_map_size(), panel.get_corridor_type(), panel.are_rooms_connected(), panel.get_bsp_settings())
 	panel.set_seed(edit_tools.used_seed)
 	action_menu.step_player.set_steps(UGen.steps)
 	action_menu.set_portals_available(not UGen.has_doors())

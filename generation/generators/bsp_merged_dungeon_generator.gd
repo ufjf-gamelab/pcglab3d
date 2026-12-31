@@ -55,10 +55,10 @@ func trace_corridor(start: Vector2i, end: Vector2i) -> Array[Rect2i]:
 	return [corridor_line(start, corner), corridor_line(corner, end)]
 
 func corridor_line(start: Vector2i, end: Vector2i) -> Rect2i:
-	var half := int(CORRIDOR_WIDTH / 2.0)
+	var half := int(corridor_width / 2.0)
 	var top_left := start.min(end) - Vector2i(half, half)
 	var length := (end - start).abs()
-	return Rect2i(top_left, length + Vector2i(CORRIDOR_WIDTH, CORRIDOR_WIDTH))
+	return Rect2i(top_left, length + Vector2i(corridor_width, corridor_width))
 
 func scrapes_any_room(corridor: Array[Rect2i]) -> bool:
 	var horizontal := corridor[0]
@@ -111,7 +111,7 @@ func take_connected_cells(cells: Dictionary) -> Array[Vector3i]:
 func open_horizontal(horizontal: Rect2i, room: Rect2i):
 	if not horizontal.intersects(room):
 		return
-	var y := horizontal.position.y + int(CORRIDOR_WIDTH / 2.0)
+	var y := horizontal.position.y + int(corridor_width / 2.0)
 	if horizontal.position.x < room.position.x:
 		open_passage(Vector3i(room.position.x, 0, y), Vector3i(room.position.x - 1, 0, y))
 	if horizontal.end.x > room.end.x:
@@ -120,7 +120,7 @@ func open_horizontal(horizontal: Rect2i, room: Rect2i):
 func open_vertical(vertical: Rect2i, room: Rect2i):
 	if not vertical.intersects(room):
 		return
-	var x := vertical.position.x + int(CORRIDOR_WIDTH / 2.0)
+	var x := vertical.position.x + int(corridor_width / 2.0)
 	if vertical.position.y < room.position.y:
 		open_passage(Vector3i(x, 0, room.position.y), Vector3i(x, 0, room.position.y - 1))
 	if vertical.end.y > room.end.y:
@@ -132,9 +132,10 @@ func open_passage(room_cell: Vector3i, corridor_cell: Vector3i):
 		UGen.doors[corridor_cell] = room_cell
 
 func has_passage_beside(room_cell: Vector3i, corridor_cell: Vector3i) -> bool:
+	var min_distance := mini(corridor_width, 2)
 	for link in UGen.room_links():
-		var is_near_room_cell: bool = link.distance_to(room_cell) <= 2
-		var is_near_corridor_cell: bool = UGen.room_links()[link].distance_to(corridor_cell) <= 2
+		var is_near_room_cell: bool = link.distance_to(room_cell) <= min_distance
+		var is_near_corridor_cell: bool = UGen.room_links()[link].distance_to(corridor_cell) <= min_distance
 		if is_near_room_cell and is_near_corridor_cell:
 			return true
 	return false

@@ -33,8 +33,13 @@ func _ready():
 	%Search.text_changed.connect(_on_search_changed)
 	%RoomMin.value_changed.connect(func(value): %RoomMax.value = maxf(%RoomMax.value, value))
 	%RoomMax.value_changed.connect(func(value): %RoomMin.value = minf(%RoomMin.value, value))
+	%PartitionMin.value_changed.connect(func(value): %PartitionMax.value = maxf(%PartitionMax.value, value * 2))
+	%PartitionMax.value_changed.connect(func(value): %PartitionMin.value = minf(%PartitionMin.value, floorf(value / 2)))
+	%MapSize.value_changed.connect(_on_map_size_changed)
 	for field in [%RoomMin, %RoomMax, %MapSize]:
 		field.value_changed.connect(_on_size_changed)
+	for field in [%PartitionMin, %PartitionMax, %StopChance, %CorridorWidth]:
+		field.value_changed.connect(func(_value): %ApplyTimer.start())
 	%SmartSpawn.toggled.connect(func(_on): %ApplyTimer.start())
 	%SeparateRooms.toggled.connect(func(_on): %ApplyTimer.start())
 	%Seed.text_changed.connect(_on_seed_changed)
@@ -61,6 +66,8 @@ func select_generator(id: int):
 
 	%RoomSize.visible = not selected_generator.uses_map_size
 	%MapSizeRow.visible = selected_generator.uses_map_size
+	%PartitionRow.visible = selected_generator.id == EditTools.Generator.BSP
+	%StopChanceRow.visible = selected_generator.id == EditTools.Generator.BSP
 	%CorridorRow.visible = selected_generator.id == EditTools.Generator.BSP
 	set_size_range(selected_generator.presets[DEFAULT_PRESET])
 
@@ -92,6 +99,10 @@ func _on_preset_pressed(index: int):
 func _on_size_changed(_value: float):
 	update_presets()
 	%ApplyTimer.start()
+
+func _on_map_size_changed(value: float):
+	%MapSize.suffix = "x %d" % value
+	%PartitionMin.max_value = floorf(value / 2)
 
 func _on_seed_changed(text: String):
 	if int(text) != 0:
@@ -143,3 +154,11 @@ func set_room_size(room_size: Vector2i):
 
 func get_map_size() -> int:
 	return int(%MapSize.value)
+
+func get_bsp_settings() -> Dictionary:
+	return {
+		"min_partition": int(%PartitionMin.value),
+		"max_partition": int(%PartitionMax.value),
+		"stop_chance": %StopChance.value / 100.0,
+		"corridor_width": int(%CorridorWidth.value),
+	}
