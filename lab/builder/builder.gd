@@ -20,12 +20,17 @@ var tool := Tool.SELECT
 var editing := true
 var moving_from = null
 
+var is_pressing := false
+var just_pressed := false
+var just_released := false
+
 @export var selector:Node3D # The 'cursor'
 @export var selector_container:Node3D # Node that holds a preview of the structure
 @export var view_camera:Camera3D # Used for raycasting mouse
 @export var gridmap:GridMap
 @export var cash_display:Label
 @export var portal_links: PortalLinks
+@export var touch: TouchGestures
 
 var plane:Plane # Used for raycasting mouse
 
@@ -47,23 +52,28 @@ func _ready():
 	
 func _process(delta):
 	
+	update_pointer()
+	selector.visible = is_selector_visible()
+
 	# Controls
 	if editing:
 		action_rotate() # Rotates selection 90 degrees
 	
 	# Map position based on mouse
 	var world_position = plane.intersects_ray(
-		view_camera.project_ray_origin(get_viewport().get_mouse_position()),
-		view_camera.project_ray_normal(get_viewport().get_mouse_position()))
+		view_camera.project_ray_origin(pointer_position()),
+		view_camera.project_ray_normal(pointer_position()))
 	if world_position == null:
 		return
 
 	var gridmap_position = Vector3(round(world_position.x), 0, round(world_position.z))
+	if touch.using_touch and just_pressed:
+		selector.position = gridmap_position
 	selector.position = lerp(selector.position, gridmap_position, min(delta * 40, 1.0))
 	
 	cell_hovered.emit(Vector3i(gridmap_position))
 	if not editing:
-		if tool != Tool.SELECT and Input.is_action_just_pressed("build") and not _mouse_over_ui():
+		if tool != Tool.SELECT and just_pressed and not _mouse_over_ui():
 			edit_requested.emit()
 		return
 	if not UGen.BUILD_AREA.has_point(Vector2i(gridmap_position.x, gridmap_position.z)):
@@ -80,6 +90,23 @@ func _process(delta):
 		Tool.MOVE:
 			action_move(Vector3i(gridmap_position))
 
+func update_pointer():
+	var was_pressing := is_pressing
+	if touch.using_touch:
+		is_pressing = touch.is_pressing()
+	else:
+		is_pressing = Input.is_action_pressed("build") or Input.is_action_just_pressed("build")
+	just_pressed = is_pressing and not was_pressing
+	just_released = was_pressing and not is_pressing
+
+func is_selector_visible() -> bool:
+	if touch.using_touch and touch.state != TouchGestures.State.DRAWING:
+		return false
+	return editing and tool != Tool.SELECT
+
+func pointer_position() -> Vector2:
+	return touch.position if touch.using_touch else get_viewport().get_mouse_position()
+
 # Retrieve the mesh from a PackedScene, used for dynamically creating a MeshLibrary
 func get_mesh(packed_scene):
 	var scene_state:SceneState = packed_scene.get_state()
@@ -94,7 +121,7 @@ func get_mesh(packed_scene):
 
 # Build (place) a structure
 func action_build(gridmap_position):
-	if Input.is_action_pressed("build") and not _mouse_over_ui():
+	if is_pressing and not _mouse_over_ui():
 		
 		var previous_tile = gridmap.get_cell_item(gridmap_position)
 		gridmap.set_cell_item(gridmap_position, index, gridmap.get_orthogonal_index_from_basis(selector.basis))
@@ -108,23 +135,23 @@ func action_build(gridmap_position):
 
 func action_link(cell: Vector3i):
 	var on_portal := gridmap.get_cell_item(cell) == UGen.PORTAL_ID
-	if Input.is_action_just_pressed("build") and on_portal and not _mouse_over_ui():
+	if just_pressed and on_portal and not _mouse_over_ui():
 		portal_links.preview_from = cell
 	if portal_links.preview_from == null:
 		return
 	portal_links.preview_to = selector.position
-	if Input.is_action_just_released("build"):
+	if just_released:
 		if on_portal and cell != portal_links.preview_from:
 			UGen.portal_links[portal_links.preview_from] = cell
 		portal_links.preview_from = null
 
 func action_select(gridmap_position):
-	if Input.is_action_just_pressed("build") and not _mouse_over_ui():
+	if just_pressed and not _mouse_over_ui():
 		cell_selected.emit(Vector3i(gridmap_position))
 
 func action_move(cell: Vector3i):
 	var item: int = gridmap.get_cell_item(cell)
-	if Input.is_action_just_pressed("build") and is_movable(item) and not _mouse_over_ui():
+	if just_pressed and is_movable(item) and not _mouse_over_ui():
 		moving_from = cell
 		update_structure(item)
 		selector_container.visible = true
@@ -133,10 +160,10 @@ func action_move(cell: Vector3i):
 		return
 	portal_links.moving_from = moving_from
 	portal_links.moving_to = selector.position
-	if Input.is_action_just_pressed("rotate") and not _typing():
+	if Input.is_action_just_pressed("rotate") and not touch.using_touch and not _typing():
 		cancel_move()
 		return
-	if Input.is_action_just_released("build"):
+	if just_released:
 		if item == UGen.FLOOR_ID:
 			move_piece(moving_from, cell)
 			stop_move()
@@ -168,7 +195,7 @@ func is_movable(item: int) -> bool:
 
 # Demolish (remove) a structure
 func action_demolish(gridmap_position):
-	if Input.is_action_pressed("build") and not _mouse_over_ui():
+	if is_pressing and not _mouse_over_ui():
 		if gridmap.get_cell_item(gridmap_position) != -1:
 			UGen.unlink_portal(Vector3i(gridmap_position))
 			gridmap.set_cell_item(gridmap_position, -1)
@@ -178,7 +205,7 @@ func action_demolish(gridmap_position):
 
 # Rotates the 'cursor' 90 degrees
 func action_rotate():
-	if Input.is_action_just_pressed("rotate") and not _mouse_over_ui() and not _typing():
+	if Input.is_action_just_pressed("rotate") and not touch.using_touch and not _mouse_over_ui() and not _typing():
 		selector.rotate_y(deg_to_rad(90))
 		
 		Audio.play("assets/audio/rotate.ogg", -30)
@@ -250,8 +277,8 @@ func _typing() -> bool:
 	return get_viewport().gui_get_focus_owner() is LineEdit
 
 func _mouse_over_ui() -> bool:
-	var mouse := get_viewport().get_mouse_position()
+	var pointer := pointer_position()
 	for control: Control in get_tree().get_nodes_in_group("blocking_ui"):
-		if control.is_visible_in_tree() and control.get_global_rect().has_point(mouse):
+		if control.is_visible_in_tree() and control.get_global_rect().has_point(pointer):
 			return true
 	return false

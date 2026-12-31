@@ -12,6 +12,7 @@
 [ext_resource type="Resource" uid="uid://o8iy6bs4yhj0" path="res://lab/builder/structures/floor_enemy.tres" id="6_a8y0u"]
 [ext_resource type="Resource" uid="uid://bxbkx8rmys28y" path="res://lab/builder/structures/floor_spawn.tres" id="7_jkv2x"]
 [ext_resource type="Script" uid="uid://dec71yx4xpg2c" path="res://lab/view.gd" id="8_yovpv"]
+[ext_resource type="Script" uid="uid://g1o7iecsic8q" path="res://lab/touch_gestures.gd" id="8_tgk4m"]
 [ext_resource type="Resource" uid="uid://bw0w3w1fdc4c8" path="res://lab/builder/structures/floor.tres" id="12_gqmmt"]
 [ext_resource type="Resource" uid="uid://l5v6s0nxs2mi" path="res://lab/builder/structures/floor_banner.tres" id="15_jscy8"]
 [ext_resource type="PackedScene" uid="uid://ukcepkmtkcxw" path="res://ui/chart_plotter.tscn" id="21_2wyq8"]
@@ -82,7 +83,7 @@ script = ExtResource("1_yc10j")
 [node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1201926833]
 environment = SubResource("Environment_og1vs")
 
-[node name="Builder" type="Node3D" parent="." unique_id=1826473606 node_paths=PackedStringArray("selector", "selector_container", "view_camera", "gridmap", "portal_links")]
+[node name="Builder" type="Node3D" parent="." unique_id=1826473606 node_paths=PackedStringArray("selector", "selector_container", "view_camera", "gridmap", "portal_links", "touch")]
 script = ExtResource("1_jybm7")
 structures = Array[ExtResource("2_eb6dy")]([ExtResource("3_dp3eg"), ExtResource("4_0ld40"), ExtResource("12_gqmmt"), ExtResource("4_a8y0u"), ExtResource("6_a8y0u"), ExtResource("5_jkv2x"), ExtResource("7_jkv2x"), ExtResource("15_jscy8")])
 selector = NodePath("Selector")
@@ -90,6 +91,7 @@ selector_container = NodePath("Selector/Container")
 view_camera = NodePath("../View/EditCamera")
 gridmap = NodePath("../NavigationRegion3D/GridMap")
 portal_links = NodePath("../PortalLinks")
+touch = NodePath("../TouchGestures")
 
 [node name="Selector" type="Node3D" parent="Builder" unique_id=726130398]
 
@@ -109,6 +111,11 @@ home_rotation = Vector3(-35.264, 45, 0)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 30)
 environment = ExtResource("1_yndf3")
 fov = 20.0
+
+[node name="TouchGestures" type="Node" parent="." unique_id=1530874296 node_paths=PackedStringArray("view")]
+process_priority = 1
+script = ExtResource("8_tgk4m")
+view = NodePath("../View")
 
 [node name="Sun" type="DirectionalLight3D" parent="." unique_id=1963124758]
 transform = Transform3D(-0.422618, -0.694272, 0.582563, 0, 0.642788, 0.766044, -0.906308, 0.323744, -0.271654, 0, 0, 0)
@@ -145,6 +152,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+mouse_filter = 2
 
 [node name="ChartPlotter" parent="UI/CreationUI" unique_id=791246719 groups=["blocking_ui"] instance=ExtResource("21_2wyq8")]
 layout_mode = 1
