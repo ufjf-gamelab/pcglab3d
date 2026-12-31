@@ -4,9 +4,10 @@
 [ext_resource type="Resource" uid="uid://dhjm4rh646nug" path="res://generation/infos/geometric.tres" id="2_q3ags"]
 [ext_resource type="Resource" uid="uid://8jinvqwoxrf3" path="res://generation/infos/cellular.tres" id="3_x1eso"]
 [ext_resource type="Resource" uid="uid://wmt13qi4yr78" path="res://generation/infos/bsp.tres" id="5_ustkk"]
-[ext_resource type="Resource" uid="uid://c3pop2y2x52hd" path="res://generation/infos/bsp_connected.tres" id="8_v2mfa"]
 [ext_resource type="Script" uid="uid://dltjwjifm25bt" path="res://generation/generator_info.gd" id="6_dg6ty"]
 [ext_resource type="Texture2D" uid="uid://1d25wqgj01kb" path="res://assets/sprites/ui/dice.svg" id="7_cgbgx"]
+[ext_resource type="Texture2D" uid="uid://c7ggccq26jqn6" path="res://assets/sprites/corridors/simple.png" id="11_p3wka"]
+[ext_resource type="Texture2D" uid="uid://cv1k6nrd5h6rh" path="res://assets/sprites/corridors/crossed.png" id="12_y6dtn"]
 
 [sub_resource type="ButtonGroup" id="ButtonGroup_d07ub"]
 
@@ -15,7 +16,8 @@ offset_right = 256.0
 offset_bottom = 640.0
 theme_override_constants/separation = 10
 script = ExtResource("1_u7kjb")
-generators = Array[ExtResource("6_dg6ty")]([ExtResource("2_q3ags"), ExtResource("3_x1eso"), ExtResource("5_ustkk"), ExtResource("8_v2mfa")])
+generators = Array[ExtResource("6_dg6ty")]([ExtResource("2_q3ags"), ExtResource("3_x1eso"), ExtResource("5_ustkk")])
+corridor_images = Array[Texture2D]([ExtResource("11_p3wka"), ExtResource("12_y6dtn")])
 
 [node name="GeneratorsPage" type="VBoxContainer" parent="." unique_id=126095330]
 layout_mode = 2
@@ -42,117 +44,147 @@ columns = 2
 [node name="Sep" type="HSeparator" parent="." unique_id=1849865704]
 layout_mode = 2
 
-[node name="SettingsPage" type="VBoxContainer" parent="." unique_id=1366705222]
+[node name="SettingsScroll" type="ScrollContainer" parent="." unique_id=754120938]
 layout_mode = 2
 size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="SettingsPage" type="VBoxContainer" parent="SettingsScroll" unique_id=1366705222]
+layout_mode = 2
+size_flags_horizontal = 3
 theme_override_constants/separation = 8
 
-[node name="PresetsLabel" type="Label" parent="SettingsPage" unique_id=1680002668]
+[node name="PresetsLabel" type="Label" parent="SettingsScroll/SettingsPage" unique_id=1680002668]
 layout_mode = 2
 theme_type_variation = &"SectionLabel"
 text = "Presets"
 uppercase = true
 
-[node name="PresetsPanel" type="PanelContainer" parent="SettingsPage" unique_id=417653112]
+[node name="PresetsPanel" type="PanelContainer" parent="SettingsScroll/SettingsPage" unique_id=417653112]
 layout_mode = 2
 theme_type_variation = &"SegmentPanel"
 
-[node name="Presets" type="HBoxContainer" parent="SettingsPage/PresetsPanel" unique_id=210579658]
+[node name="Presets" type="HBoxContainer" parent="SettingsScroll/SettingsPage/PresetsPanel" unique_id=210579658]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/separation = 2
 
-[node name="Small" type="Button" parent="SettingsPage/PresetsPanel/Presets" unique_id=197631368]
+[node name="Small" type="Button" parent="SettingsScroll/SettingsPage/PresetsPanel/Presets" unique_id=197631368]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_type_variation = &"SegmentButton"
 toggle_mode = true
 text = "Pequeno"
 
-[node name="Medium" type="Button" parent="SettingsPage/PresetsPanel/Presets" unique_id=589706057]
+[node name="Medium" type="Button" parent="SettingsScroll/SettingsPage/PresetsPanel/Presets" unique_id=589706057]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_type_variation = &"SegmentButton"
 toggle_mode = true
 text = "Padrão"
 
-[node name="Large" type="Button" parent="SettingsPage/PresetsPanel/Presets" unique_id=1224904155]
+[node name="Large" type="Button" parent="SettingsScroll/SettingsPage/PresetsPanel/Presets" unique_id=1224904155]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_type_variation = &"SegmentButton"
 toggle_mode = true
 text = "Grande"
 
-[node name="Sep2" type="HSeparator" parent="SettingsPage" unique_id=201311988]
+[node name="Sep2" type="HSeparator" parent="SettingsScroll/SettingsPage" unique_id=201311988]
 layout_mode = 2
 
-[node name="SettingsLabel" type="Label" parent="SettingsPage" unique_id=109429704]
+[node name="SettingsLabel" type="Label" parent="SettingsScroll/SettingsPage" unique_id=109429704]
 layout_mode = 2
 theme_type_variation = &"SectionLabel"
 text = "Parâmetros"
 uppercase = true
 
-[node name="RoomSize" type="HBoxContainer" parent="SettingsPage" unique_id=1813942216]
+[node name="RoomSize" type="HBoxContainer" parent="SettingsScroll/SettingsPage" unique_id=1813942216]
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="Label" type="Label" parent="SettingsPage/RoomSize" unique_id=215925062]
+[node name="Label" type="Label" parent="SettingsScroll/SettingsPage/RoomSize" unique_id=215925062]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_type_variation = &"MutedLabel"
 text = "Salas"
 
-[node name="RoomMin" type="SpinBox" parent="SettingsPage/RoomSize" unique_id=18947026]
+[node name="RoomMin" type="SpinBox" parent="SettingsScroll/SettingsPage/RoomSize" unique_id=18947026]
 unique_name_in_owner = true
 layout_mode = 2
 min_value = 3.0
 max_value = 40.0
 value = 8.0
 
-[node name="To" type="Label" parent="SettingsPage/RoomSize" unique_id=1932943208]
+[node name="To" type="Label" parent="SettingsScroll/SettingsPage/RoomSize" unique_id=1932943208]
 layout_mode = 2
 theme_type_variation = &"MutedLabel"
 text = "a"
 
-[node name="RoomMax" type="SpinBox" parent="SettingsPage/RoomSize" unique_id=1531568806]
+[node name="RoomMax" type="SpinBox" parent="SettingsScroll/SettingsPage/RoomSize" unique_id=1531568806]
 unique_name_in_owner = true
 layout_mode = 2
 min_value = 3.0
 max_value = 40.0
 value = 10.0
 
-[node name="MapSizeRow" type="HBoxContainer" parent="SettingsPage" unique_id=1084956750]
+[node name="MapSizeRow" type="HBoxContainer" parent="SettingsScroll/SettingsPage" unique_id=1084956750]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
 
-[node name="Label" type="Label" parent="SettingsPage/MapSizeRow" unique_id=697479262]
+[node name="Label" type="Label" parent="SettingsScroll/SettingsPage/MapSizeRow" unique_id=697479262]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_type_variation = &"MutedLabel"
 text = "Lado do mapa"
 
-[node name="MapSize" type="SpinBox" parent="SettingsPage/MapSizeRow" unique_id=1723185316]
+[node name="MapSize" type="SpinBox" parent="SettingsScroll/SettingsPage/MapSizeRow" unique_id=1723185316]
 unique_name_in_owner = true
 layout_mode = 2
 min_value = 24.0
 max_value = 200.0
 value = 48.0
 
-[node name="SpawnLabel" type="Label" parent="SettingsPage" unique_id=1157532862]
+[node name="CorridorRow" type="VBoxContainer" parent="SettingsScroll/SettingsPage" unique_id=1371846205]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Label" type="Label" parent="SettingsScroll/SettingsPage/CorridorRow" unique_id=906214573]
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+text = "Corredores"
+
+[node name="CorridorTypes" type="GridContainer" parent="SettingsScroll/SettingsPage/CorridorRow" unique_id=482937160]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/h_separation = 8
+theme_override_constants/v_separation = 8
+columns = 2
+
+[node name="SeparateRooms" type="CheckButton" parent="SettingsScroll/SettingsPage/CorridorRow" unique_id=1428096357]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 32)
+layout_mode = 2
+theme_type_variation = &"PanelCheckButton"
+text = "Separar com portais"
+
+[node name="SpawnLabel" type="Label" parent="SettingsScroll/SettingsPage" unique_id=1157532862]
 layout_mode = 2
 theme_type_variation = &"MutedLabel"
 text = "Spawn dos objetos"
 
-[node name="Spawn" type="PanelContainer" parent="SettingsPage" unique_id=979058905]
+[node name="Spawn" type="PanelContainer" parent="SettingsScroll/SettingsPage" unique_id=979058905]
 layout_mode = 2
 theme_type_variation = &"SegmentPanel"
 
-[node name="HBox" type="HBoxContainer" parent="SettingsPage/Spawn" unique_id=68655826]
+[node name="HBox" type="HBoxContainer" parent="SettingsScroll/SettingsPage/Spawn" unique_id=68655826]
 layout_mode = 2
 theme_override_constants/separation = 2
 
-[node name="RandomSpawn" type="Button" parent="SettingsPage/Spawn/HBox" unique_id=1362418258]
+[node name="RandomSpawn" type="Button" parent="SettingsScroll/SettingsPage/Spawn/HBox" unique_id=1362418258]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
@@ -162,7 +194,7 @@ button_pressed = true
 button_group = SubResource("ButtonGroup_d07ub")
 text = "Aleatório"
 
-[node name="SmartSpawn" type="Button" parent="SettingsPage/Spawn/HBox" unique_id=1582931215]
+[node name="SmartSpawn" type="Button" parent="SettingsScroll/SettingsPage/Spawn/HBox" unique_id=1582931215]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3

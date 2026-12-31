@@ -2,6 +2,7 @@
 
 [ext_resource type="Texture2D" uid="uid://bx6m5583dsii5" path="res://assets/sprites/ui/checkbox_on.svg" id="1_d8drd"]
 [ext_resource type="Texture2D" uid="uid://dqy5glv867ps6" path="res://assets/sprites/ui/toggle_on.svg" id="2_kf25t"]
+[ext_resource type="Texture2D" uid="uid://rlj0g5kue4nn" path="res://assets/sprites/ui/toggle_off.svg" id="3_w8pdr"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_accentoff"]
 content_margin_left = 10.0
@@ -576,7 +577,9 @@ PaletteButton/styles/pressed = SubResource("StyleBoxFlat_ldk1y")
 PanelCheckBox/base_type = &"CheckBox"
 PanelCheckBox/icons/checked = ExtResource("1_d8drd")
 PanelCheckButton/base_type = &"CheckButton"
+PanelCheckButton/constants/icon_max_width = 40
 PanelCheckButton/icons/checked = ExtResource("2_kf25t")
+PanelCheckButton/icons/unchecked = ExtResource("3_w8pdr")
 PanelContainer/styles/panel = SubResource("StyleBoxFlat_1wirj")
 PlayButton/base_type = &"Button"
 PlayButton/styles/hover = SubResource("StyleBoxFlat_1l2y3")

@@ -31,14 +31,17 @@ func generate_dungeon_bsp(gridmap: GridMap):
 	
 	for room in rect_rooms:
 		add_room(gridmap, [room])
+	add_corridors(gridmap)
+	
+	UGen.add_room_walls(gridmap, MAP_SIZE)
+
+func add_corridors(gridmap: GridMap):
 	for corridor in corridors:
 		add_room(gridmap, corridor_rects(corridor))
 		if corridor.size() == 1:
 			link_corridor(corridor[0])
 		else:
 			link_l_corridor(corridor[0], corridor[1])
-	
-	UGen.add_room_walls(gridmap, MAP_SIZE)
 
 func create_layout():
 	partitions.clear()

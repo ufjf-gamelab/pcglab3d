@@ -5,9 +5,21 @@ const CA_GENERATOR = preload("res://generation/generators/ca_dungeon_generator.g
 const GENERATOR = preload("res://generation/generators/dungeon_generator.gd")
 const BSP_GENERATOR = preload("res://generation/generators/bsp_dungeon_generator.gd")
 const BSP_CONNECTED_GENERATOR = preload("res://generation/generators/bsp_connected_dungeon_generator.gd")
+const BSP_MERGED_GENERATOR = preload("res://generation/generators/bsp_merged_dungeon_generator.gd")
+const BSP_MERGED_PORTALS_GENERATOR = preload("res://generation/generators/bsp_merged_portals_dungeon_generator.gd")
 const PATHFINDER = preload("res://lab/pathfinding/pathfinding.gd")
 
-enum Generator { GEOMETRIC, CELLULAR, BSP, BSP_CONNECTED }
+enum Generator { GEOMETRIC, CELLULAR, BSP }
+enum Corridor { SIMPLE, CROSSED }
+
+const SEPARATE_BSP_GENERATORS := {
+	Corridor.SIMPLE: BSP_GENERATOR,
+	Corridor.CROSSED: BSP_MERGED_PORTALS_GENERATOR,
+}
+const CONNECTED_BSP_GENERATORS := {
+	Corridor.SIMPLE: BSP_CONNECTED_GENERATOR,
+	Corridor.CROSSED: BSP_MERGED_GENERATOR,
+}
 
 const LAYER_ACTIONS := {
 	&"show_enemies_heatmaps": UHeat.ENEMIES,
@@ -87,7 +99,7 @@ func _handle_seed():
 		
 	seed(used_seed)
 
-func on_generate_dungeon_pressed(type := Generator.GEOMETRIC, room_size := Vector2i.ZERO, map_size := 0):
+func on_generate_dungeon_pressed(type := Generator.GEOMETRIC, room_size := Vector2i.ZERO, map_size := 0, corridor_type := Corridor.SIMPLE, rooms_connected := true):
 	_handle_seed()
 	var layers := UHeat.visible_layers.duplicate()
 	UHeat.deactivate_heatmaps()
@@ -99,8 +111,9 @@ func on_generate_dungeon_pressed(type := Generator.GEOMETRIC, room_size := Vecto
 				ca_generator.set_room_size(room_size.x, room_size.y)
 			ca_generator.generate_dungeon_ca(gridmap)
 			ca_generator.spawn_dungeon_elements(gridmap)
-		Generator.BSP, Generator.BSP_CONNECTED:
-			var bsp_generator = BSP_GENERATOR.new() if type == Generator.BSP else BSP_CONNECTED_GENERATOR.new()
+		Generator.BSP:
+			var bsp_generators := CONNECTED_BSP_GENERATORS if rooms_connected else SEPARATE_BSP_GENERATORS
+			var bsp_generator = bsp_generators[corridor_type].new()
 			if map_size > 0:
 				bsp_generator.MAP_SIZE = map_size
 			bsp_generator.generate_dungeon_bsp(gridmap)
